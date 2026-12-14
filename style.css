@@ -1475,3 +1475,6 @@ html, body {
 .folder-write .art-chip { color: var(--purple); text-transform: none; }
 .folder-eng .art-chip { color: #3d5a80; }
 .folder .mode-name { font-size: max(16px, calc(var(--card) * .14)); }
+
+/* Bichos: arriba no se ven los bichos (más difícil: hay que llevar la cuenta de cabeza) */
+.money.bugs .m-purse { visibility: hidden; }
