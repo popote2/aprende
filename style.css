@@ -1430,3 +1430,29 @@ html, body {
 
 /* Mira y lee: cuando el dibujo es un número */
 .quiz-pic.qnum { font-weight: 900; color: var(--blue); text-shadow: 0 .05em 0 rgba(0, 0, 0, .15); }
+
+/* ---------- «Escucha y escribe» ---------- */
+.mode-spell { background: #c2185b; box-shadow: 0 8px 0 #87103f; }
+.mode-spell .art-chip { color: #c2185b; }
+.spell { grid-template-rows: auto minmax(0, 1fr) auto; }
+.s-stage { display: flex; align-items: center; justify-content: center; gap: var(--gap); min-height: 0; flex-wrap: wrap; }
+.s-ear { width: min(16vh, 18vw); height: min(16vh, 18vw); }
+.s-pic { border: 0; background: none; padding: 0; cursor: pointer; font-size: min(17vh, 18vw); line-height: 1; }
+.s-pic.cheer { animation: hopSmall .6s ease; }
+.s-word { display: flex; gap: .12em; font-size: min(12vh, 10vw); font-weight: 900; }
+.s-slot { display: grid; place-items: center; width: .9em; height: 1.15em; border-bottom: .08em solid #c9a24a; color: var(--blue); }
+.s-slot.gap { margin-left: .3em; }
+.s-slot.cur { border-bottom-color: var(--red); animation: breathe 1.4s ease-in-out infinite; }
+.s-slot.lit { animation: litUp .5s ease both; }
+.s-word.cheer .s-slot { color: var(--green); animation: hopSmall .6s ease; }
+.s-keys { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; padding-bottom: 6px; }
+.s-key { height: min(13vh, 13dvh); min-height: 44px; border: 0; border-radius: 14px; font: inherit; font-weight: 900; font-size: min(8vh, 6vw);
+  color: #fff; background: #c2185b; box-shadow: 0 5px 0 #87103f; cursor: pointer; touch-action: manipulation; transition: transform .1s ease; }
+.s-key:nth-child(odd) { background: #d81b60; }
+.s-key:active { transform: translateY(3px); box-shadow: 0 2px 0 #87103f; }
+.s-key.wrong { background: var(--gray); box-shadow: 0 5px 0 #6b7280; animation: wiggle .4s ease; }
+.s-key.hint { background: var(--green); box-shadow: 0 5px 0 #1f9d45; animation: glow .9s ease infinite alternate; }
+@media (orientation: portrait) {
+  .s-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .s-key { height: min(9vh, 15vw); font-size: min(6vh, 9vw); }
+}

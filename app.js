@@ -20,10 +20,10 @@
 
   // Lo que más falla: { math: { '3 + 4': [aciertos, fallos] }, syl: {...}, word: {...} }
   var STATS_KEY = 'sumas.fallos';
-  var stats = { math: {}, syl: {}, word: {}, build: {}, trace: {}, write: {}, miss: {}, color: {}, english: {}, body: {}, ennum: {} };
+  var stats = { math: {}, syl: {}, word: {}, build: {}, trace: {}, write: {}, miss: {}, color: {}, english: {}, body: {}, ennum: {}, spell: {} };
   try {
     var savedStats = JSON.parse(localStorage.getItem(STATS_KEY));
-    if (savedStats) ['math', 'syl', 'word', 'build', 'trace', 'write', 'miss', 'color', 'english', 'body', 'ennum'].forEach(function (k) { if (savedStats[k]) stats[k] = savedStats[k]; });
+    if (savedStats) ['math', 'syl', 'word', 'build', 'trace', 'write', 'miss', 'color', 'english', 'body', 'ennum', 'spell'].forEach(function (k) { if (savedStats[k]) stats[k] = savedStats[k]; });
   } catch (e) {}
   function record(cat, key, ok) {
     var e = stats[cat][key] || (stats[cat][key] = [0, 0]);
@@ -79,7 +79,8 @@
   var elScore6 = document.getElementById('score6');
   var elScore7 = document.getElementById('score7');
   var elScore8 = document.getElementById('score8');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = score;
+  var elScore9 = document.getElementById('score9');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -169,7 +170,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -227,6 +228,7 @@
     t[2].forEach(function (w) { CLIPS[window.inglesClip(w[0])] = w[0]; CLIPS[window.esClip(w[1])] = 'es ' + w[1] + '.'; });
   });
   CLIPS['cucaracha'] = '¡Ay! ¡Ay! ¡Una cucaracha!';
+  CLIPS['spell'] = 'Escucha la palabra y toca sus letras.';
   CLIPS['ennum'] = 'Escucha el número en inglés y toca su cuadro.';
   (window.MAS_NUMEROS || []).forEach(function (w) { CLIPS[window.inglesClip(w[0])] = w[0]; CLIPS[window.esClip(w[1])] = 'es ' + w[1] + '.'; });
   CLIPS['sorpresa-zapatero'] = '¡Mira! ¡Un zapatero!';
@@ -691,8 +693,10 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = true;
-      if (mode === 'ennum') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = true;
+      if (mode === 'spell') {
+        startSpell();
+      } else if (mode === 'ennum') {
         startEnNum();
       } else if (mode === 'money' || mode === 'bugs') {
         startMoney(mode);
@@ -738,6 +742,7 @@
     stopBody();
     stopMoney();
     stopEnNum();
+    stopSpell();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -2283,6 +2288,7 @@
                     ['tlow', '☝️ Vocales minúsculas', 'repasa a, e, i, o, u con el dedo', 'Letras'],
                     ['tword', '✏️ Dictado', 'escribe lo que oye, letra a letra', 'Letras'],
                     ['tmiss', '❓ Letra que falta', 'escribe la letra sin ayuda', 'Letras'],
+                    ['spell', '🔤 Escucha y escribe', 'oye una palabra y toca sus letras', 'Letras'],
                     ['colors', '🎨 Colores', 'lleva cada color a su nombre', 'Letras'],
                     ['english', '🔤 Inglés', 'escucha en inglés y toca el dibujo', 'Letras'],
                     ['body', '👃 Touch your nose', 'inglés: toca esa parte del cuerpo', 'Letras'],
@@ -2553,7 +2559,7 @@
     var elStats = document.getElementById('pStats');
     elStats.innerHTML = '';
     var any = false;
-    [['math', 'Sumas y restas'], ['syl', 'Sílabas'], ['word', 'Palabras'], ['build', 'Formar palabras'], ['trace', 'Trazar letras'], ['write', 'Dictado'], ['miss', 'La letra que falta'], ['color', 'Colores'], ['english', 'Inglés'], ['body', 'Touch your nose'], ['ennum', 'Números en inglés']].forEach(function (c) {
+    [['math', 'Sumas y restas'], ['syl', 'Sílabas'], ['word', 'Palabras'], ['build', 'Formar palabras'], ['trace', 'Trazar letras'], ['write', 'Dictado'], ['miss', 'La letra que falta'], ['color', 'Colores'], ['english', 'Inglés'], ['body', 'Touch your nose'], ['ennum', 'Números en inglés'], ['spell', 'Escucha y escribe']].forEach(function (c) {
       var rows = Object.keys(stats[c[0]]).map(function (k) { return [k, stats[c[0]][k][0], stats[c[0]][k][1]]; })
         .filter(function (r) { return r[2] > 0; })
         .sort(function (a, b) { return (b[2] - a[2]) || (b[2] / (b[1] + b[2]) - a[2] / (a[1] + a[2])); })
@@ -2587,14 +2593,14 @@
       b.classList.remove('armed');
       var what = b.dataset.reset;
       if (what === 'stats') {
-        stats = { math: {}, syl: {}, word: {}, build: {}, trace: {}, write: {}, miss: {}, color: {}, english: {}, body: {}, ennum: {} };
+        stats = { math: {}, syl: {}, word: {}, build: {}, trace: {}, write: {}, miss: {}, color: {}, english: {}, body: {}, ennum: {}, spell: {} };
         try { localStorage.removeItem(STATS_KEY); } catch (e) {}
       } else if (what === 'stars') {
         score = 0;
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
@@ -2970,6 +2976,117 @@
     bTimers.push(setTimeout(next, 6000));
   });
   document.getElementById('home8').addEventListener('click', goHome);
+
+  // ---------- «Escucha y escribe»: oye una palabra y toca sus letras en el abecedario ----------
+  var elSpell = document.getElementById('spell');
+  var elSEar = document.getElementById('sEar');
+  var elSPic = document.getElementById('sPic');
+  var elSWord = document.getElementById('sWord');
+  var elSKeys = document.getElementById('sKeys');
+  var ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+  var sKeys = ABC.map(function (l) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 's-key';
+    b.textContent = l;
+    b.dataset.l = l;
+    elSKeys.appendChild(b);
+    return b;
+  });
+  // palabras que se escriben como suenan (sin B/V, H, LL/Y...), de 2 sílabas y hasta 5 letras
+  var SPELL_WORDS = WRITE_WORDS.filter(function (w) { return w.emoji && w.nsyl === 2 && w.text.length >= 3 && w.text.length <= 5 && dictSafe(w.text); });
+  var sp = null, sLast = null, sTimers = [], sIntro = false;
+  function stopSpell() {
+    sTimers.forEach(clearTimeout); sTimers = [];
+    sp = null;
+    elSpell.hidden = true;
+  }
+  function startSpell() {
+    elSpell.hidden = false;
+    sIntro = true;
+    spellRound();
+  }
+  function spellSlots() {
+    elSWord.innerHTML = '';
+    for (var k = 0; k < sp.w.text.length; k++) {
+      var sl = document.createElement('span');
+      sl.className = 's-slot' + (k < sp.pos ? ' done' : k === sp.pos ? ' cur' : '') + (k > 0 && sylStarts(sp.w, k) ? ' gap' : '');
+      sl.textContent = k < sp.pos ? sp.w.text.charAt(k) : ' ';
+      elSWord.appendChild(sl);
+    }
+  }
+  function spellRound() {
+    sTimers.forEach(clearTimeout); sTimers = [];
+    var w;
+    do { w = pick(SPELL_WORDS); } while (sLast && w.text === sLast && SPELL_WORDS.length > 1);
+    sLast = w.text;
+    sp = { w: w, pos: 0, misses: 0, fails: 0, busy: false };
+    elSPic.textContent = w.emoji;
+    bounce(elSPic, 'cheer');
+    sKeys.forEach(function (b) { b.className = 's-key'; });
+    spellSlots();
+    askSpell(true);
+  }
+  // la palabra y, si ya ha empezado, cómo suena la sílaba que está escribiendo ("ga...")
+  function askSpell(withSyl) {
+    if (!sp) return;
+    bounce(elSEar, 'lit');
+    var list = [];
+    if (sIntro) { list.push({ clip: 'spell', pitch: 1, rate: 1 }); sIntro = false; }
+    list.push({ clip: sp.w.clip, pitch: 1, rate: 0.9 });
+    if (withSyl && sp.pos > 0 && sp.pos < sp.w.text.length) {
+      var sc = dictSylClip(sp.w, sp.pos);
+      if (sc) list.push({ clip: sc, pitch: 1, rate: 0.85 });
+    }
+    play(list);
+  }
+  elSEar.addEventListener('click', function () { unlockSound(); if (sp && !sp.busy) askSpell(true); });
+  elSPic.addEventListener('click', function () { unlockSound(); if (sp && !sp.busy) askSpell(true); });
+  sKeys.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var r = sp;
+      if (!r || r.busy) return;
+      unlockSound();
+      var want = r.w.text.charAt(r.pos);
+      if (b.dataset.l !== want) {
+        r.misses++; r.fails++;
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        var list = [{ clip: 'uy', pitch: 1.1, rate: 1 }];
+        var sc = dictSylClip(r.w, r.pos);
+        if (sc) list.push({ clip: sc, pitch: 1, rate: 0.85 });
+        play(list);
+        if (r.misses >= 2) sKeys[ABC.indexOf(want)].classList.add('hint');   // a la segunda, brilla la buena
+        return;
+      }
+      sKeys.forEach(function (x) { x.classList.remove('hint', 'wrong'); });
+      r.misses = 0;
+      r.pos++;
+      spellSlots();
+      bounce(elSWord.children[r.pos - 1], 'lit');
+      if (r.pos < r.w.text.length) {
+        // empieza otra sílaba: cómo suena
+        if (sylStarts(r.w, r.pos)) { var c = dictSylClip(r.w, r.pos); if (c) play([{ clip: c, pitch: 1, rate: 0.85 }]); }
+        return;
+      }
+      // palabra completa
+      r.busy = true;
+      record('spell', r.w.text, r.fails === 0);
+      var prize = addPoint();
+      elSWord.classList.remove('cheer'); void elSWord.offsetWidth; elSWord.classList.add('cheer');
+      var done = false;
+      function next() {
+        if (done || r !== sp) return;
+        done = true;
+        elSWord.classList.remove('cheer');
+        if (prize) showReward(prize, function () { if (!elSpell.hidden) spellRound(); });
+        else spellRound();
+      }
+      play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }, { clip: r.w.clip, pitch: 1, rate: 0.9 }],
+           function () { sTimers.push(setTimeout(next, 700)); });
+      sTimers.push(setTimeout(next, 7000));
+    });
+  });
+  document.getElementById('home11').addEventListener('click', goHome);
 
   // ---------- «Numbers»: oye un número en inglés (1 a 20) y toca su cuadro ----------
   var elEnNum = document.getElementById('enNum');
