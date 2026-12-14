@@ -82,7 +82,8 @@
   var elScore9 = document.getElementById('score9');
   var elScore10 = document.getElementById('score10');
   var elScore11 = document.getElementById('score11');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = score;
+  var elScore12 = document.getElementById('score12');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -172,7 +173,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -233,6 +234,7 @@
   CLIPS['readpic'] = 'Lee la palabra y toca su dibujo.';
   CLIPS['memory'] = 'Busca las parejas: el dibujo y su palabra.';
   CLIPS['fish'] = 'Pesca el pez que tiene el nombre del dibujo.';
+  CLIPS['sino'] = 'Lee la frase. ¿Es verdad? Toca sí o no.';
   CLIPS['spell'] = 'Escucha la palabra y toca sus letras.';
   CLIPS['ennum'] = 'Escucha el número en inglés y toca su cuadro.';
   (window.MAS_NUMEROS || []).forEach(function (w) { CLIPS[window.inglesClip(w[0])] = w[0]; CLIPS[window.esClip(w[1])] = 'es ' + w[1] + '.'; });
@@ -698,8 +700,10 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = true;
-      if (mode === 'memory') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = true;
+      if (mode === 'sino') {
+        startSino();
+      } else if (mode === 'memory') {
         startMemo();
       } else if (mode === 'fish') {
         startFish();
@@ -754,6 +758,7 @@
     stopSpell();
     stopMemo();
     stopFish();
+    stopSino();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -2331,6 +2336,7 @@
                     ['readpic', '📖 Lee y toca', 'lee la palabra (sin voz) y toca su dibujo', 'Leer'],
                     ['memory', '🃏 Parejas', 'empareja cada dibujo con su palabra', 'Leer'],
                     ['fish', '🎣 Pesca palabras', 'pesca el pez con el nombre del dibujo', 'Leer'],
+                    ['sino', '👍 ¿Sí o no?', 'lee una frase corta y dice si es verdad', 'Leer'],
                     ['build', '🧩 Forma palabras', 'ordena las sílabas', 'Leer'],
                     ['trace', '☝️ Traza letras', 'repasa letras con el dedo', 'Escribir'],
                     ['tlow', '☝️ Vocales minúsculas', 'repasa a, e, i, o, u con el dedo', 'Escribir'],
@@ -2669,7 +2675,7 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
@@ -3215,6 +3221,81 @@
   }
   elFPic.addEventListener('click', function () { unlockSound(); bounce(elFPic, 'cheer'); });
   document.getElementById('home13').addEventListener('click', goHome);
+
+  // ---------- «¿Sí o no?»: un dibujo y una frase corta («ES UN PATO»); ¿es verdad? ----------
+  var elSino = document.getElementById('sino');
+  var elYPic = document.getElementById('yPic');
+  var elYText = document.getElementById('yText');
+  var elYYes = document.getElementById('yYes');
+  var elYNo = document.getElementById('yNo');
+  // palabras que no van bien con «es un / es una» (nombres, colores, cosas que no se cuentan...)
+  var SINO_SKIP = ['NEGRO', 'FELIZ', 'RUBIO', 'AZUL', 'SUENO', 'RISA', 'MUSICA', 'SUMA', 'GIMNASIA', 'JUDO', 'FUTBOL', 'DULCE',
+                   'INES', 'MAMA', 'PAPA', 'HUMO', 'FUEGO', 'MIEL', 'LECHE', 'NIEVE', 'NOCHE', 'FIESTA'];
+  var SINO_FEM = ['MANO', 'NUBE', 'TELE', 'NARIZ', 'LLAVE', 'FOTO', 'MOTO'];   // femeninas que no acaban en A
+  var SINO_MASC = ['MAPA', 'PIRATA', 'SOFA', 'HADA'];                             // «un mapa», «un hada»
+  var SINO_PLURAL = { TIJERAS: 'SON UNAS' };
+  function sinoArticle(w) {
+    if (SINO_PLURAL[w.text]) return SINO_PLURAL[w.text];
+    var fem = SINO_FEM.indexOf(w.text) >= 0 || (w.text.slice(-1) === 'A' && SINO_MASC.indexOf(w.text) < 0);
+    return fem ? 'ES UNA' : 'ES UN';
+  }
+  var SINO_WORDS = QUIZ_WORDS.filter(function (w) { return SINO_SKIP.indexOf(w.text) < 0; });
+  var yR = null, yLast = null, yTimers = [], yIntro = false;
+  function stopSino() { yTimers.forEach(clearTimeout); yTimers = []; yR = null; elSino.hidden = true; }
+  function startSino() { elSino.hidden = false; yIntro = true; sinoRound(); }
+  function sinoRound() {
+    yTimers.forEach(clearTimeout); yTimers = [];
+    var pic;
+    do { pic = pick(SINO_WORDS); } while (yLast && pic === yLast && SINO_WORDS.length > 1);
+    yLast = pic;
+    var truth = Math.random() < 0.5, said = pic;
+    if (!truth) {
+      // una palabra que se parezca (misma sílaba del principio o del final), si la hay
+      var others = SINO_WORDS.filter(function (w) { return w !== pic && w.emoji !== pic.emoji; });
+      var near = others.filter(function (w) {
+        return w.sils[0] === pic.sils[0] || w.sils[w.sils.length - 1] === pic.sils[pic.sils.length - 1] || w.text.charAt(0) === pic.text.charAt(0);
+      });
+      said = pick(near.length && Math.random() < 0.75 ? near : others);
+    }
+    yR = { pic: pic, said: said, truth: truth, busy: false };
+    elYPic.textContent = pic.emoji;
+    bounce(elYPic, 'cheer');
+    elYText.innerHTML = '';
+    sinoArticle(said).split(' ').forEach(function (t) { var x = document.createElement('span'); x.className = 'y-w'; x.textContent = t; elYText.appendChild(x); });
+    var noun = document.createElement('span');
+    noun.className = 'y-w y-noun';
+    said.sils.forEach(function (sy) { var x = document.createElement('span'); x.className = 'qsyl'; x.textContent = sy; noun.appendChild(x); });
+    elYText.appendChild(noun);
+    elYText.style.setProperty('--len', sinoArticle(said).length + said.text.length + said.sils.length * 0.4);
+    [elYYes, elYNo].forEach(function (b) { b.className = 'y-btn ' + (b === elYYes ? 'yes' : 'no'); });
+    if (yIntro) { yIntro = false; play([{ clip: 'sino', pitch: 1, rate: 1 }]); }
+  }
+  function sinoAnswer(yes) {
+    var r = yR;
+    if (!r || r.busy) return;
+    unlockSound();
+    r.busy = true;
+    var ok = yes === r.truth;
+    record('word', r.said.text + (r.truth ? ' (sí)' : ' (no)'), ok);
+    var btn = yes ? elYYes : elYNo, other = yes ? elYNo : elYYes;
+    btn.classList.add(ok ? 'correct' : 'wrong');
+    if (!ok) other.classList.add('correct'); else other.classList.add('dim');
+    var prize = ok ? addPoint() : null;
+    var done = false;
+    function next() {
+      if (done || r !== yR) return;
+      done = true;
+      if (prize) showReward(prize, function () { if (!elSino.hidden) sinoRound(); });
+      else sinoRound();
+    }
+    // "¡Muy bien Inés! Pato."  — siempre se dice lo que de verdad es el dibujo
+    play([{ clip: ok ? 'muy-bien' : 'uy', pitch: 1.1, rate: 1 }, { clip: r.pic.clip, pitch: 1, rate: 0.9 }],
+         function () { yTimers.push(setTimeout(next, ok ? 600 : 1200)); });
+    yTimers.push(setTimeout(next, 7000));
+  }
+  elYYes.addEventListener('click', function () { sinoAnswer(true); });
+  elYNo.addEventListener('click', function () { sinoAnswer(false); });
+  document.getElementById('home14').addEventListener('click', goHome);
 
   // ---------- «Escucha y escribe»: oye una palabra y toca sus letras en el abecedario ----------
   var elSpell = document.getElementById('spell');

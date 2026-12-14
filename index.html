@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=92">
+  <link rel="stylesheet" href="style.css?v=93">
 </head>
 <body>
   <main class="app" id="game">
@@ -183,6 +183,28 @@
       </div>
     </header>
     <section class="mem-grid" id="memGrid"></section>
+  </main>
+
+  <!-- «¿Sí o no?» -->
+  <main class="app sinog" id="sino" hidden>
+    <header class="top">
+      <button class="home" id="home14" type="button" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-8.3l.9.8a1 1 0 0 0 1.3-1.5z"/></svg>
+      </button>
+      <div class="top-space"></div>
+      <div class="score" aria-label="Aciertos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z"/></svg>
+        <span id="score12">0</span>
+      </div>
+    </header>
+    <section class="y-stage">
+      <span class="y-pic" id="yPic" aria-hidden="true"></span>
+      <div class="y-text" id="yText"></div>
+    </section>
+    <section class="y-btns">
+      <button class="y-btn yes" id="yYes" type="button" aria-label="Sí"><span>👍</span><b>SÍ</b></button>
+      <button class="y-btn no" id="yNo" type="button" aria-label="No"><span>👎</span><b>NO</b></button>
+    </section>
   </main>
 
   <!-- «Pesca palabras» -->
@@ -552,6 +574,10 @@
           <span class="mode-art"><span class="art-emoji">🎣</span><span class="art-chip">PATO</span></span>
           <span class="mode-name">Pesca palabras</span>
         </button>
+        <button class="mode mode-sino" type="button" data-mode="sino" aria-label="¿Sí o no? Lee la frase">
+          <span class="mode-art"><span class="art-emoji">👍</span><span class="art-chip">ES UN 🐱</span></span>
+          <span class="mode-name">¿Sí o no?</span>
+        </button>
         <button class="mode mode-build" type="button" data-mode="build" aria-label="Forma la palabra con sílabas">
           <span class="mode-art"><span class="art-emoji">🧩</span><span class="art-tile">GA</span><span class="art-tile t2">TO</span></span>
           <span class="mode-name">Forma palabras</span>
@@ -606,7 +632,7 @@
   <script src="premios.js?v=45"></script>
   <script src="ingles.js?v=80"></script>
   <script src="dinero.js?v=76"></script>
-  <script src="app.js?v=92"></script>
+  <script src="app.js?v=93"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

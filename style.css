@@ -1538,3 +1538,29 @@ html, body {
 .fish-f.gone { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
 @keyframes fishUp { 0% { transform: none; } 40% { transform: translateY(-30%) rotate(-12deg) scale(1.08); } 100% { transform: translateY(-10%) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .fish-f { animation-duration: 40s !important; } }
+
+/* ---------- «¿Sí o no?» ---------- */
+.mode-sino { background: #16a34a; box-shadow: 0 8px 0 #0f7033; }
+.mode-sino .art-chip { color: #0f7033; }
+.sinog { grid-template-rows: auto minmax(0, 1fr) auto; }
+.y-stage { display: flex; align-items: center; justify-content: center; gap: calc(var(--gap) * 2); min-height: 0; flex-wrap: wrap; }
+.y-pic { font-size: min(26vh, 24vw); line-height: 1; }
+.y-pic.cheer { animation: hopSmall .6s ease; }
+.y-text { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .1em .4em; font-weight: 900; color: var(--ink);
+  font-size: min(12vh, calc(80vw / var(--len, 10))); padding: .2em .5em; border-radius: .3em; background: #fff; box-shadow: 0 6px 0 #e6d3a0, inset 0 0 0 4px #f1d99a; }
+.y-noun { display: inline-flex; gap: .15em; color: var(--blue); }
+.y-btns { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gap) * 1.5); }
+.y-btn { height: 28vh; height: 28dvh; min-height: 25vh; border: 0; border-radius: clamp(18px, 4vmin, 40px); font: inherit; font-weight: 900; color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: .3em; font-size: min(14vh, 10vw); cursor: pointer; touch-action: manipulation;
+  text-shadow: 0 .04em 0 rgba(0, 0, 0, .2); transition: transform .12s ease, opacity .2s ease; }
+.y-btn span { text-shadow: none; }
+.y-btn.yes { background: var(--green); box-shadow: 0 8px 0 #1f7a3a; }
+.y-btn.no { background: var(--red); box-shadow: 0 8px 0 #a8262a; }
+.y-btn:active { transform: translateY(4px) scale(.97); }
+.y-btn.correct { animation: glow .9s ease infinite alternate; }
+.y-btn.wrong { background: var(--gray); box-shadow: 0 8px 0 #6b7280; animation: wiggle .4s ease; }
+.y-btn.dim { opacity: .35; }
+@media (orientation: portrait) {
+  .y-stage { flex-direction: column; }
+  .y-text { font-size: min(9vh, calc(95vw / var(--len, 10))); }
+}
