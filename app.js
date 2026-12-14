@@ -2983,15 +2983,23 @@
   var elSPic = document.getElementById('sPic');
   var elSWord = document.getElementById('sWord');
   var elSKeys = document.getElementById('sKeys');
-  var ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
-  var sKeys = ABC.map(function (l) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 's-key';
-    b.textContent = l;
-    b.dataset.l = l;
-    elSKeys.appendChild(b);
-    return b;
+  // como en un teclado de verdad (español): QWERTY con la Ñ
+  var KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
+  var sKeys = [], sKeyOf = {};
+  KEY_ROWS.forEach(function (row) {
+    var r = document.createElement('div');
+    r.className = 's-row';
+    row.split('').forEach(function (l) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 's-key';
+      b.textContent = l;
+      b.dataset.l = l;
+      r.appendChild(b);
+      sKeys.push(b);
+      sKeyOf[l] = b;
+    });
+    elSKeys.appendChild(r);
   });
   // palabras que se escriben como suenan (sin B/V, H, LL/Y...)
   // palabras de 2, 3 y 4 sílabas; cada vez se elige primero cuántas sílabas (así salen todas por igual)
@@ -3062,7 +3070,7 @@
         var sc = dictSylClip(r.w, r.pos);
         if (sc) list.push({ clip: sc, pitch: 1, rate: 0.85 });
         play(list);
-        if (r.misses >= 2) sKeys[ABC.indexOf(want)].classList.add('hint');   // a la segunda, brilla la buena
+        if (r.misses >= 2) sKeyOf[want].classList.add('hint');   // a la segunda, brilla la buena
         return;
       }
       sKeys.forEach(function (x) { x.classList.remove('hint', 'wrong'); });

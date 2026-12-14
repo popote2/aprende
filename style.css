@@ -1445,7 +1445,9 @@ html, body {
 .s-slot.cur { border-bottom-color: var(--red); animation: breathe 1.4s ease-in-out infinite; }
 .s-slot.lit { animation: litUp .5s ease both; }
 .s-word.cheer .s-slot { color: var(--green); animation: hopSmall .6s ease; }
-.s-keys { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; padding-bottom: 6px; }
+.s-keys { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 6px; }
+.s-row { display: flex; justify-content: center; gap: 6px; width: 100%; }
+.s-row .s-key { flex: 0 1 calc((100% - 9 * 6px) / 10); min-width: 0; }
 .s-key { height: min(13vh, 13dvh); min-height: 44px; border: 0; border-radius: 14px; font: inherit; font-weight: 900; font-size: min(8vh, 6vw);
   color: #fff; background: #c2185b; box-shadow: 0 5px 0 #87103f; cursor: pointer; touch-action: manipulation; transition: transform .1s ease; }
 .s-key:nth-child(odd) { background: #d81b60; }
@@ -1453,6 +1455,7 @@ html, body {
 .s-key.wrong { background: var(--gray); box-shadow: 0 5px 0 #6b7280; animation: wiggle .4s ease; }
 .s-key.hint { background: var(--green); box-shadow: 0 5px 0 #1f9d45; animation: glow .9s ease infinite alternate; }
 @media (orientation: portrait) {
-  .s-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .s-key { height: min(9vh, 15vw); font-size: min(6vh, 9vw); }
+  .s-keys, .s-row { gap: 4px; }
+  .s-row .s-key { flex-basis: calc((100% - 9 * 4px) / 10); border-radius: 10px; }
+  .s-key { height: min(10vh, 16vw); font-size: min(5vh, 7vw); }
 }
