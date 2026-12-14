@@ -2500,6 +2500,9 @@
     var elRoach = document.getElementById('pRoach');
     elRoach.checked = settings.roach !== false;
     elRoach.onchange = function () { settings.roach = elRoach.checked; saveSettings(); scheduleRoach(); };
+    var elBugsShow = document.getElementById('pBugsShow');
+    elBugsShow.checked = !!settings.bugsShow;
+    elBugsShow.onchange = function () { settings.bugsShow = elBugsShow.checked; saveSettings(); };
     document.getElementById('pRoachNow').onclick = function () { roachRun(); };
     document.getElementById('pRoachPalo').onclick = function () { roachRun('palometa'); };
     document.getElementById('pRoachZapa').onclick = function () { roachRun('zapatero'); };
@@ -2746,6 +2749,7 @@
   function startMoney(kind) {
     mKind = kind === 'bugs' ? 'bugs' : 'money';
     elMoney.classList.toggle('bugs', mKind === 'bugs');
+    elMoney.classList.toggle('show-bugs', !!settings.bugsShow);   // rincón de padres: ver los bichos de arriba
     elMoney.hidden = false;
     mIntro = true;
     mShown = 0;

@@ -1477,4 +1477,4 @@ html, body {
 .folder .mode-name { font-size: max(16px, calc(var(--card) * .14)); }
 
 /* Bichos: arriba no se ven los bichos (más difícil: hay que llevar la cuenta de cabeza) */
-.money.bugs .m-purse { visibility: hidden; }
+.money.bugs:not(.show-bugs) .m-purse { visibility: hidden; }
