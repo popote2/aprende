@@ -80,7 +80,9 @@
   var elScore7 = document.getElementById('score7');
   var elScore8 = document.getElementById('score8');
   var elScore9 = document.getElementById('score9');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = score;
+  var elScore10 = document.getElementById('score10');
+  var elScore11 = document.getElementById('score11');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -170,7 +172,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -228,6 +230,9 @@
     t[2].forEach(function (w) { CLIPS[window.inglesClip(w[0])] = w[0]; CLIPS[window.esClip(w[1])] = 'es ' + w[1] + '.'; });
   });
   CLIPS['cucaracha'] = '¡Ay! ¡Ay! ¡Una cucaracha!';
+  CLIPS['readpic'] = 'Lee la palabra y toca su dibujo.';
+  CLIPS['memory'] = 'Busca las parejas: el dibujo y su palabra.';
+  CLIPS['fish'] = 'Pesca el pez que tiene el nombre del dibujo.';
   CLIPS['spell'] = 'Escucha la palabra y toca sus letras.';
   CLIPS['ennum'] = 'Escucha el número en inglés y toca su cuadro.';
   (window.MAS_NUMEROS || []).forEach(function (w) { CLIPS[window.inglesClip(w[0])] = w[0]; CLIPS[window.esClip(w[1])] = 'es ' + w[1] + '.'; });
@@ -693,8 +698,12 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = true;
-      if (mode === 'spell') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = true;
+      if (mode === 'memory') {
+        startMemo();
+      } else if (mode === 'fish') {
+        startFish();
+      } else if (mode === 'spell') {
         startSpell();
       } else if (mode === 'ennum') {
         startEnNum();
@@ -704,7 +713,7 @@
         startColors();
       } else if (mode === 'body') {
         startBody();
-      } else if (mode === 'sylq' || mode === 'wordq' || mode === 'build' || mode === 'english') {
+      } else if (mode === 'sylq' || mode === 'wordq' || mode === 'readpic' || mode === 'build' || mode === 'english') {
         startQuiz(mode);
       } else if (mode === 'trace' || mode === 'tlow' || mode === 'tword' || mode === 'tmiss') {
         startTrace(mode);
@@ -743,6 +752,8 @@
     stopMoney();
     stopEnNum();
     stopSpell();
+    stopMemo();
+    stopFish();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -967,6 +978,10 @@
     } else {
       elQuizPic.style.fontSize = Math.round(Math.max(40, Math.min(h * 0.72, w * 0.6))) + 'px';
     }
+    if (quizMode === 'readpic' && quizItem) {   // la palabra, lo más grande que quepa
+      var nl = quizItem.answer.text.length + quizItem.answer.sils.length * 0.5;
+      elQuizPic.style.fontSize = Math.round(Math.max(30, Math.min(h * 0.6, w * 1.5 / nl))) + 'px';
+    }
   }
   // Reduce la letra de cada botón hasta que la palabra cabe entera
   function fitButtons() {
@@ -1071,6 +1086,13 @@
     return { text: noTildes(p[0].replace(/-/g, '')), sils: noTildes(p[0]).split('-'), emoji: p[1], num: true, clip: window.palabraClip(p[0]) };
   });
 
+  // Lee y toca: la palabra escrita, sin voz, y 4 dibujos (los mismos parecidos que en «Mira y lee»)
+  var readIntro = false;
+  function readpicRound() {
+    var r = wordRound(), seen = {};
+    r.options = r.options.filter(function (o) { if (seen[o.emoji]) return false; seen[o.emoji] = true; return true; });
+    return r;
+  }
   function wordRound() {
     var target, pool = QUIZ_NUMS.length && Math.random() < 0.25 ? QUIZ_NUMS : QUIZ_WORDS;
     do { target = pick(pool); } while (target === quizLast && pool.length > 1);
@@ -1196,14 +1218,16 @@
     elQuiz.classList.toggle('words', m === 'wordq');
     elQuiz.classList.toggle('build', m === 'build');
     elQuiz.classList.toggle('english', m === 'english');
+    elQuiz.classList.toggle('readpic', m === 'readpic');
     engIntro = m === 'english';
+    readIntro = m === 'readpic';
     quizRound();
   }
 
   function quizRound() {
     quizTimers.forEach(clearTimeout); quizTimers = [];
     stopSound();
-    quizItem = quizMode === 'sylq' ? sylRound() : quizMode === 'build' ? buildRound() : quizMode === 'english' ? engRound() : wordRound();
+    quizItem = quizMode === 'sylq' ? sylRound() : quizMode === 'build' ? buildRound() : quizMode === 'english' ? engRound() : quizMode === 'readpic' ? readpicRound() : wordRound();
     quizLast = quizItem.answer;
     elQuizMsg.hidden = true;
     var earMode = quizMode === 'sylq' || quizMode === 'english';
@@ -1219,7 +1243,20 @@
         elBuildSlots.appendChild(sp);
       });
     }
-    if (!earMode) {
+    if (quizMode === 'readpic') {
+      // arriba, la palabra escrita (por sílabas); abajo, los dibujos
+      elQuizPic.innerHTML = '';
+      quizItem.answer.sils.forEach(function (sy) {
+        var sp = document.createElement('span');
+        sp.className = 'qsyl';
+        sp.textContent = sy;
+        elQuizPic.appendChild(sp);
+      });
+      elQuizPic.classList.remove('qnum');
+      elQuizPic.classList.add('qword');
+      bounce(elQuizPic, 'cheer');
+    } else if (!earMode) {
+      elQuizPic.classList.remove('qword');
       elQuizPic.textContent = quizItem.answer.emoji;
       elQuizPic.classList.toggle('qnum', !!quizItem.answer.num);
       bounce(elQuizPic, 'cheer');
@@ -1229,6 +1266,13 @@
       btn.className = 'opt';
       btn.hidden = !o;
       if (!o) return;
+      if (quizMode === 'readpic') {   // un dibujo (o una cifra)
+        btn.innerHTML = '<span class="eng-pic' + (o.num ? ' num' : '') + '">' + o.emoji + '</span>';
+        btn.setAttribute('aria-label', o.text.toLowerCase());
+        btn.style.setProperty('--len', o.num ? Math.max(o.emoji.length, 1.4) : 1.4);
+        btn.quizValue = o;
+        return;
+      }
       if (quizMode === 'english') {   // un dibujo: emoji, cifra o mancha de color
         btn.innerHTML = engArt(o);
         btn.setAttribute('aria-label', o.es);
@@ -1260,6 +1304,7 @@
     fitButtons();
     if (quizMode === 'sylq') askSyl();
     if (quizMode === 'english') askEng();
+    if (quizMode === 'readpic' && readIntro) { readIntro = false; play([{ clip: 'readpic', pitch: 1, rate: 1 }]); }
     if (quizMode === 'build' || quizMode === 'wordq') sayBuildWord();   // dice la palabra del dibujo
   }
 
@@ -2283,6 +2328,9 @@
                     ['syl', 'MA Sílabas', 'ver y oír cada sílaba', 'Leer'],
                     ['read', 'CA SA Leer palabras', 'palabras por sílabas', 'Leer'],
                     ['wordq', '🐱 Mira y lee', 've un dibujo y busca su palabra', 'Leer'],
+                    ['readpic', '📖 Lee y toca', 'lee la palabra (sin voz) y toca su dibujo', 'Leer'],
+                    ['memory', '🃏 Parejas', 'empareja cada dibujo con su palabra', 'Leer'],
+                    ['fish', '🎣 Pesca palabras', 'pesca el pez con el nombre del dibujo', 'Leer'],
                     ['build', '🧩 Forma palabras', 'ordena las sílabas', 'Leer'],
                     ['trace', '☝️ Traza letras', 'repasa letras con el dedo', 'Escribir'],
                     ['tlow', '☝️ Vocales minúsculas', 'repasa a, e, i, o, u con el dedo', 'Escribir'],
@@ -2621,7 +2669,7 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
@@ -2998,6 +3046,175 @@
     bTimers.push(setTimeout(next, 6000));
   });
   document.getElementById('home8').addEventListener('click', goHome);
+
+  // ---------- «Parejas»: memory de dibujos y palabras ----------
+  var elMemo = document.getElementById('memory');
+  var elMGrid = document.getElementById('memGrid');
+  var MEMO_WORDS = QUIZ_WORDS.filter(function (w) { return w.text.length <= 6 && w.sils.length <= 3; });
+  var MEMO_KEY = 'sumas.parejas', memoPairs = 4;
+  try { if (localStorage.getItem(MEMO_KEY) === '6') memoPairs = 6; } catch (e) {}
+  var memoSwitch = Array.prototype.slice.call(document.querySelectorAll('#memSwitch button'));
+  var memo = null, memoTimers = [], memoIntro = false;
+  function stopMemo() { memoTimers.forEach(clearTimeout); memoTimers = []; memo = null; elMemo.hidden = true; }
+  function startMemo() { elMemo.hidden = false; memoIntro = true; memoBoard(); }
+  function memoSwitchUI() {
+    memoSwitch.forEach(function (b) { var on = +b.dataset.n === memoPairs; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  memoSwitch.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (+b.dataset.n === memoPairs) return;
+      memoPairs = +b.dataset.n;
+      try { localStorage.setItem(MEMO_KEY, String(memoPairs)); } catch (e) {}
+      unlockSound();
+      memoBoard();
+    });
+  });
+  function memoBoard() {
+    memoTimers.forEach(clearTimeout); memoTimers = [];
+    memoSwitchUI();
+    var words = [], used = {};
+    shuffle(MEMO_WORDS.slice()).forEach(function (w) {
+      if (words.length < memoPairs && !used[w.emoji] && !used['t' + w.text]) { used[w.emoji] = used['t' + w.text] = true; words.push(w); }
+    });
+    var cards = [];
+    words.forEach(function (w, i) { cards.push({ w: w, pair: i, kind: 'pic' }, { w: w, pair: i, kind: 'word' }); });
+    cards = shuffle(cards);
+    memo = { cards: cards, open: [], done: 0, busy: false };
+    elMGrid.innerHTML = '';
+    elMGrid.className = 'mem-grid n' + memoPairs;
+    cards.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mem-card';
+      var front = document.createElement('span');
+      front.className = 'mem-front ' + c.kind;
+      if (c.kind === 'pic') front.textContent = c.w.emoji;
+      else c.w.sils.forEach(function (sy) { var x = document.createElement('span'); x.className = 'qsyl'; x.textContent = sy; front.appendChild(x); });
+      front.style.setProperty('--len', c.w.text.length + c.w.sils.length * 0.4);
+      var back = document.createElement('span');
+      back.className = 'mem-back';
+      back.textContent = '?';
+      b.appendChild(back);
+      b.appendChild(front);
+      b.setAttribute('aria-label', 'carta');
+      c.el = b;
+      b.addEventListener('click', function () { memoTap(c); });
+      elMGrid.appendChild(b);
+    });
+    if (memoIntro) { memoIntro = false; play([{ clip: 'memory', pitch: 1, rate: 1 }]); }
+  }
+  function memoTap(c) {
+    var m = memo;
+    if (!m || m.busy || c.done || m.open.indexOf(c) >= 0) return;
+    unlockSound();
+    c.el.classList.add('up');
+    m.open.push(c);
+    if (m.open.length < 2) return;
+    var a = m.open[0], b = m.open[1];
+    m.busy = true;
+    if (a.pair === b.pair) {
+      record('word', a.w.text, true);
+      a.done = b.done = true;
+      var prize = addPoint();
+      memoTimers.push(setTimeout(function () {
+        if (m !== memo) return;
+        a.el.classList.add('done'); b.el.classList.add('done');
+        m.open = []; m.done++;
+        var last = m.done === m.cards.length / 2;
+        function after() {
+          if (m !== memo) return;
+          if (last) memoTimers.push(setTimeout(function () { if (m === memo) memoBoard(); }, 600));
+          else m.busy = false;
+        }
+        play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }, { clip: a.w.clip, pitch: 1, rate: 0.9 }], function () {
+          if (prize) showReward(prize, after); else after();
+        });
+      }, 450));
+    } else {
+      memoTimers.push(setTimeout(function () {
+        if (m !== memo) return;
+        a.el.classList.remove('up'); b.el.classList.remove('up');
+        m.open = [];
+        m.busy = false;
+      }, 1500));
+    }
+  }
+  document.getElementById('home12').addEventListener('click', goHome);
+
+  // ---------- «Pesca palabras»: peces con palabras; pesca el que dice el nombre del dibujo ----------
+  var elFish = document.getElementById('fish');
+  var elFPic = document.getElementById('fPic');
+  var elFSea = document.getElementById('fSea');
+  var fishR = null, fishTimers = [], fishIntro = false;
+  var FISH_COLORS = ['#ff8c1a', '#1e6fe0', '#e5383b', '#8338c9'];
+  function stopFish() { fishTimers.forEach(clearTimeout); fishTimers = []; fishR = null; elFSea.innerHTML = ''; elFish.hidden = true; }
+  function startFish() { elFish.hidden = false; fishIntro = true; fishRound(); }
+  function fishRound() {
+    fishTimers.forEach(clearTimeout); fishTimers = [];
+    var r = wordRound(), seen = {};
+    var opts = r.options.filter(function (o) { if (seen[o.text]) return false; seen[o.text] = true; return true; });
+    opts = [r.answer].concat(shuffle(opts.filter(function (o) { return o !== r.answer; })).slice(0, 2));
+    quizLast = r.answer;
+    fishR = { answer: r.answer, misses: 0, busy: false };
+    elFPic.textContent = r.answer.emoji;
+    elFPic.classList.toggle('qnum', !!r.answer.num);
+    bounce(elFPic, 'cheer');
+    elFSea.innerHTML = '';
+    var lanes = shuffle([0, 1, 2]), cols = shuffle(FISH_COLORS.slice());
+    shuffle(opts).forEach(function (o, i) {
+      var f = document.createElement('button');
+      f.type = 'button';
+      f.className = 'fish-f' + (i % 2 ? ' left' : '');
+      f.style.top = (lanes[i] * 33.3 + 2) + '%';
+      var dur = 11 + Math.random() * 5;
+      f.style.animationDuration = dur + 's';
+      f.style.animationDelay = (-Math.random() * dur) + 's';   // cada uno empieza en un sitio
+      f.innerHTML = '<svg viewBox="0 0 160 70" aria-hidden="true"><path d="M150 35 L128 14 L130 35 L128 56 Z" fill="' + cols[i] + '"/>' +
+        '<ellipse cx="72" cy="35" rx="62" ry="31" fill="' + cols[i] + '"/><ellipse cx="72" cy="35" rx="52" ry="23" fill="#fff" opacity=".92"/>' +
+        '<circle cx="20" cy="27" r="5" fill="#222"/><circle cx="21.5" cy="25.5" r="1.6" fill="#fff"/></svg>';
+      var t = document.createElement('span');
+      t.className = 'fish-word';
+      o.sils.forEach(function (sy) { var x = document.createElement('span'); x.className = 'qsyl'; x.textContent = sy; t.appendChild(x); });
+      t.style.setProperty('--len', o.text.length + o.sils.length * 0.4);
+      f.appendChild(t);
+      f.setAttribute('aria-label', o.text.toLowerCase());
+      f.fishWord = o;
+      f.addEventListener('pointerdown', function (e) { e.preventDefault(); fishTap(f); });
+      elFSea.appendChild(f);
+    });
+    if (fishIntro) { fishIntro = false; play([{ clip: 'fish', pitch: 1, rate: 1 }]); }
+  }
+  function fishTap(f) {
+    var r = fishR;
+    if (!r || r.busy || f.classList.contains('gone')) return;
+    unlockSound();
+    if (f.fishWord !== r.answer) {
+      r.misses++;
+      f.classList.remove('nope'); void f.offsetWidth; f.classList.add('nope');
+      play([{ clip: 'uy', pitch: 1.1, rate: 1 }]);
+      if (r.misses >= 2) Array.prototype.forEach.call(elFSea.children, function (x) { if (x.fishWord === r.answer) x.classList.add('hint'); });
+      return;
+    }
+    r.busy = true;
+    record('word', r.answer.text, r.misses === 0);
+    var prize = addPoint();
+    // pescado: se para y salta hacia arriba; los otros se van
+    var box = f.getBoundingClientRect(), sea = elFSea.getBoundingClientRect();
+    f.style.left = (box.left - sea.left) + 'px';
+    f.classList.add('caught');
+    Array.prototype.forEach.call(elFSea.children, function (x) { if (x !== f) x.classList.add('gone'); });
+    var done = false;
+    function next() {
+      if (done || r !== fishR) return;
+      done = true;
+      if (prize) showReward(prize, function () { if (!elFish.hidden) fishRound(); });
+      else fishRound();
+    }
+    play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }, { clip: r.answer.clip, pitch: 1, rate: 0.9 }], function () { fishTimers.push(setTimeout(next, 600)); });
+    fishTimers.push(setTimeout(next, 6000));
+  }
+  elFPic.addEventListener('click', function () { unlockSound(); bounce(elFPic, 'cheer'); });
+  document.getElementById('home13').addEventListener('click', goHome);
 
   // ---------- «Escucha y escribe»: oye una palabra y toca sus letras en el abecedario ----------
   var elSpell = document.getElementById('spell');
