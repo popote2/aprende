@@ -1439,7 +1439,7 @@ html, body {
 .s-ear { width: min(16vh, 18vw); height: min(16vh, 18vw); }
 .s-pic { border: 0; background: none; padding: 0; cursor: pointer; font-size: min(17vh, 18vw); line-height: 1; }
 .s-pic.cheer { animation: hopSmall .6s ease; }
-.s-word { display: flex; gap: .12em; font-size: min(12vh, 10vw); font-weight: 900; }
+.s-word { display: flex; gap: .12em; font-size: min(12vh, 10vw, calc(88vw / var(--n, 5))); font-weight: 900; }
 .s-slot { display: grid; place-items: center; width: .9em; height: 1.15em; border-bottom: .08em solid #c9a24a; color: var(--blue); }
 .s-slot.gap { margin-left: .3em; }
 .s-slot.cur { border-bottom-color: var(--red); animation: breathe 1.4s ease-in-out infinite; }

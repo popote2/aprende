@@ -2993,8 +2993,13 @@
     elSKeys.appendChild(b);
     return b;
   });
-  // palabras que se escriben como suenan (sin B/V, H, LL/Y...), de 2 sílabas y hasta 5 letras
-  var SPELL_WORDS = WRITE_WORDS.filter(function (w) { return w.emoji && w.nsyl === 2 && w.text.length >= 3 && w.text.length <= 5 && dictSafe(w.text); });
+  // palabras que se escriben como suenan (sin B/V, H, LL/Y...)
+  // palabras de 2, 3 y 4 sílabas; cada vez se elige primero cuántas sílabas (así salen todas por igual)
+  var SPELL_WORDS = WRITE_WORDS.filter(function (w) {
+    return w.emoji && w.nsyl >= 2 && w.nsyl <= 4 && w.text.length >= 3 && w.text.length <= (w.nsyl === 2 ? 5 : 8) && dictSafe(w.text);
+  });
+  var SPELL_BY_SYL = [2, 3, 4].map(function (n) { return SPELL_WORDS.filter(function (w) { return w.nsyl === n; }); })
+    .filter(function (l) { return l.length; });
   var sp = null, sLast = null, sTimers = [], sIntro = false;
   function stopSpell() {
     sTimers.forEach(clearTimeout); sTimers = [];
@@ -3008,6 +3013,7 @@
   }
   function spellSlots() {
     elSWord.innerHTML = '';
+    elSWord.style.setProperty('--n', sp.w.text.length + sp.w.sils.length * 0.3);
     for (var k = 0; k < sp.w.text.length; k++) {
       var sl = document.createElement('span');
       sl.className = 's-slot' + (k < sp.pos ? ' done' : k === sp.pos ? ' cur' : '') + (k > 0 && sylStarts(sp.w, k) ? ' gap' : '');
@@ -3018,7 +3024,8 @@
   function spellRound() {
     sTimers.forEach(clearTimeout); sTimers = [];
     var w;
-    do { w = pick(SPELL_WORDS); } while (sLast && w.text === sLast && SPELL_WORDS.length > 1);
+    var group = pick(SPELL_BY_SYL);
+    do { w = pick(group); } while (sLast && w.text === sLast && group.length > 1);
     sLast = w.text;
     sp = { w: w, pos: 0, misses: 0, fails: 0, busy: false };
     elSPic.textContent = w.emoji;
