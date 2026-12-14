@@ -2281,7 +2281,6 @@
                     ['money', '💶 Mis euros', 'cuentas habladas: papá te da, te gastas…', 'Números'],
                     ['bugs', '🐞 Bichos', 'cuentas habladas: llegan y se van bichos', 'Números'],
                     ['syl', 'MA Sílabas', 'ver y oír cada sílaba', 'Leer'],
-                    ['sylq', '👂 Escucha y busca', 'oye una sílaba y la busca', 'Leer'],
                     ['read', 'CA SA Leer palabras', 'palabras por sílabas', 'Leer'],
                     ['wordq', '🐱 Mira y lee', 've un dibujo y busca su palabra', 'Leer'],
                     ['build', '🧩 Forma palabras', 'ordena las sílabas', 'Leer'],
