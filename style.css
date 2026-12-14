@@ -207,7 +207,7 @@ html, body {
 .modes {
   /* app.js pone cuántas columnas y filas hay (--lcols, --lrows, --prows) */
   --card: min(20vw, calc((100vh - 110px) / 2));
-  --card: min(230px, calc((100vw - 200px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / var(--lcols, 4)),
+  --card: min(260px, calc((100vw - 200px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / var(--lcols, 4)),
               calc((100dvh - 110px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--lrows, 2)));
   display: flex;
   align-items: center;
@@ -1459,3 +1459,19 @@ html, body {
   .s-row .s-key { flex-basis: calc((100% - 9 * 4px) / 10); border-radius: 10px; }
   .s-key { height: min(10vh, 16vw); font-size: min(5vh, 7vw); }
 }
+
+/* ---------- Carpetas de la pantalla de inicio ---------- */
+.group-folders, .group-games { grid-template-columns: repeat(var(--cols, 3), 1fr); }
+@media (orientation: portrait) {
+  .group-folders, .group-games { grid-template-columns: repeat(var(--cols-p, 2), 1fr); }
+}
+.folder-back { width: clamp(56px, 11vmin, 84px); height: clamp(56px, 11vmin, 84px); position: absolute; top: calc(env(safe-area-inset-top, 0px) + var(--gap)); left: calc(env(safe-area-inset-left, 0px) + var(--gap)); z-index: 2; }
+.folder-num   { background: var(--blue); box-shadow: 0 8px 0 #1350a6; }
+.folder-read  { background: #e07b00; box-shadow: 0 8px 0 #a35900; }
+.folder-write { background: var(--purple); box-shadow: 0 8px 0 #5a2690; }
+.folder-eng   { background: #3d5a80; box-shadow: 0 8px 0 #293d57; }
+.folder-color { background: #2a9d8f; box-shadow: 0 8px 0 #1d6f65; }
+.folder-read .art-chip { color: #a35900; }
+.folder-write .art-chip { color: var(--purple); text-transform: none; }
+.folder-eng .art-chip { color: #3d5a80; }
+.folder .mode-name { font-size: max(16px, calc(var(--card) * .14)); }

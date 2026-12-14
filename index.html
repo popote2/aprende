@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=87">
+  <link rel="stylesheet" href="style.css?v=88">
 </head>
 <body>
   <main class="app" id="game">
@@ -446,12 +446,37 @@
   </main>
 
   <div class="start" id="start">
+    <button class="home folder-back" id="folderBack" type="button" aria-label="Volver a las carpetas" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-8.3l.9.8a1 1 0 0 0 1.3-1.5z"/></svg>
+    </button>
     <button class="album-btn" id="albumBtn" type="button" aria-label="Mis premios">
       <span class="album-gift" aria-hidden="true">🎁</span>
       <span class="album-dots" id="albumDots" aria-hidden="true"></span>
     </button>
     <div class="modes">
-      <div class="mode-group group-num">
+      <div class="mode-group group-folders">
+        <button class="mode folder folder-num" type="button" data-folder="num" aria-label="Números">
+          <span class="mode-art"><span class="art-math">1<i>+</i>2</span></span>
+          <span class="mode-name">Números</span>
+        </button>
+        <button class="mode folder folder-read" type="button" data-folder="read" aria-label="Leer">
+          <span class="mode-art"><span class="art-emoji">📖</span><span class="art-chip">CA·SA</span></span>
+          <span class="mode-name">Leer</span>
+        </button>
+        <button class="mode folder folder-write" type="button" data-folder="write" aria-label="Escribir">
+          <span class="mode-art"><span class="art-emoji">✏️</span><span class="art-chip">a b c</span></span>
+          <span class="mode-name">Escribir</span>
+        </button>
+        <button class="mode folder folder-eng" type="button" data-folder="eng" aria-label="Inglés">
+          <span class="mode-art"><span class="art-emoji"><svg class="art-flag" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukClip2"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukClip2)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg></span><span class="art-chip">CAT</span></span>
+          <span class="mode-name">Inglés</span>
+        </button>
+        <button class="mode folder folder-color" type="button" data-folder="color" aria-label="Colores">
+          <span class="mode-art"><span class="art-emoji">🎨</span></span>
+          <span class="mode-name">Colores</span>
+        </button>
+      </div>
+      <div class="mode-group group-games" data-folder="num" hidden>
         <button class="mode mode-sum" type="button" data-mode="sum" aria-label="Sumas">
           <span class="mode-art"><span class="art-math">2<i>+</i>3</span></span>
           <span class="mode-name">Sumas</span>
@@ -469,7 +494,7 @@
           <span class="mode-name">Bichos</span>
         </button>
       </div>
-      <div class="mode-group group-letters">
+      <div class="mode-group group-games" data-folder="read" hidden>
         <button class="mode mode-syl" type="button" data-mode="syl" aria-label="Sílabas">
           <span class="mode-art art-stack"><span class="art-small">M + A</span><span class="art-big">MA</span></span>
           <span class="mode-name">Sílabas</span>
@@ -490,6 +515,8 @@
           <span class="mode-art"><span class="art-emoji">🧩</span><span class="art-tile">GA</span><span class="art-tile t2">TO</span></span>
           <span class="mode-name">Forma palabras</span>
         </button>
+      </div>
+      <div class="mode-group group-games" data-folder="write" hidden>
         <button class="mode mode-trace" type="button" data-mode="trace" aria-label="Repasa las letras con el dedo">
           <span class="mode-art"><span class="art-emoji">☝️</span><span class="art-outline">M</span></span>
           <span class="mode-name">Traza letras</span>
@@ -510,10 +537,8 @@
           <span class="mode-art"><span class="art-emoji">👂</span><span class="art-chip">G A T O</span></span>
           <span class="mode-name">Escucha y escribe</span>
         </button>
-        <button class="mode mode-colors" type="button" data-mode="colors" aria-label="Colores: lleva cada color a su nombre">
-          <span class="mode-art"><span class="art-dots"><i style="background:#e5383b"></i><i style="background:#ffd60a"></i><i style="background:#1e6fe0"></i></span><span class="art-chip">ROJO</span></span>
-          <span class="mode-name">Colores</span>
-        </button>
+      </div>
+      <div class="mode-group group-games" data-folder="eng" hidden>
         <button class="mode mode-english" type="button" data-mode="english" aria-label="Inglés: escucha y toca">
           <span class="mode-art"><span class="art-emoji"><svg class="art-flag" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukClip"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukClip)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg></span><span class="art-chip">CAT</span></span>
           <span class="mode-name">Inglés</span>
@@ -527,6 +552,12 @@
           <span class="mode-name">Numbers</span>
         </button>
       </div>
+      <div class="mode-group group-games" data-folder="color" hidden>
+        <button class="mode mode-colors" type="button" data-mode="colors" aria-label="Colores: lleva cada color a su nombre">
+          <span class="mode-art"><span class="art-dots"><i style="background:#e5383b"></i><i style="background:#ffd60a"></i><i style="background:#1e6fe0"></i></span><span class="art-chip">ROJO</span></span>
+          <span class="mode-name">Colores</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -534,7 +565,7 @@
   <script src="premios.js?v=45"></script>
   <script src="ingles.js?v=80"></script>
   <script src="dinero.js?v=76"></script>
-  <script src="app.js?v=87"></script>
+  <script src="app.js?v=88"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

@@ -61,7 +61,7 @@
   var elHelp = document.getElementById('helpPanel');
   var elHelpOp = document.getElementById('helpOp');
   var elDots = document.getElementById('dots');
-  var modeButtons = Array.prototype.slice.call(document.querySelectorAll('.mode'));
+  var modeButtons = Array.prototype.slice.call(document.querySelectorAll('.mode[data-mode]'));
   var buttons = Array.prototype.slice.call(document.querySelectorAll('#options .opt'));
 
   // ---------- Estado ----------
@@ -2276,57 +2276,76 @@
   var elParents = document.getElementById('parents');
   var elAlbumBtn = document.getElementById('albumBtn');
   // [modo, nombre, explicación, grupo]
-  var MODE_NAMES = [['sum', '➕ Sumas', '', 'Números'], ['sub', '➖ Restas', '', 'Números'],
+  var MODE_NAMES = [['sum', '➕ Sumas', '', 'Números'],
+                    ['sub', '➖ Restas', '', 'Números'],
                     ['money', '💶 Mis euros', 'cuentas habladas: papá te da, te gastas…', 'Números'],
                     ['bugs', '🐞 Bichos', 'cuentas habladas: llegan y se van bichos', 'Números'],
-                    ['syl', 'MA Sílabas', 'ver y oír cada sílaba', 'Letras'],
-                    ['sylq', '👂 Escucha y busca', 'oye una sílaba y la busca', 'Letras'],
-                    ['read', 'CA SA Leer palabras', 'palabras por sílabas', 'Letras'],
-                    ['wordq', '🐱 Mira y lee', 've un dibujo y busca su palabra', 'Letras'],
-                    ['build', '🧩 Forma palabras', 'ordena las sílabas', 'Letras'],
-                    ['trace', '☝️ Traza letras', 'repasa letras con el dedo', 'Letras'],
-                    ['tlow', '☝️ Vocales minúsculas', 'repasa a, e, i, o, u con el dedo', 'Letras'],
-                    ['tword', '✏️ Dictado', 'escribe lo que oye, letra a letra', 'Letras'],
-                    ['tmiss', '❓ Letra que falta', 'escribe la letra sin ayuda', 'Letras'],
-                    ['spell', '🔤 Escucha y escribe', 'oye una palabra y toca sus letras', 'Letras'],
-                    ['colors', '🎨 Colores', 'lleva cada color a su nombre', 'Letras'],
-                    ['english', '🔤 Inglés', 'escucha en inglés y toca el dibujo', 'Letras'],
-                    ['body', '👃 Touch your nose', 'inglés: toca esa parte del cuerpo', 'Letras'],
-                    ['ennum', '🔢 Numbers', 'inglés: oye un número y toca su cuadro', 'Letras']];
+                    ['syl', 'MA Sílabas', 'ver y oír cada sílaba', 'Leer'],
+                    ['sylq', '👂 Escucha y busca', 'oye una sílaba y la busca', 'Leer'],
+                    ['read', 'CA SA Leer palabras', 'palabras por sílabas', 'Leer'],
+                    ['wordq', '🐱 Mira y lee', 've un dibujo y busca su palabra', 'Leer'],
+                    ['build', '🧩 Forma palabras', 'ordena las sílabas', 'Leer'],
+                    ['trace', '☝️ Traza letras', 'repasa letras con el dedo', 'Escribir'],
+                    ['tlow', '☝️ Vocales minúsculas', 'repasa a, e, i, o, u con el dedo', 'Escribir'],
+                    ['tword', '✏️ Dictado', 'escribe lo que oye, letra a letra', 'Escribir'],
+                    ['tmiss', '❓ Letra que falta', 'escribe la letra sin ayuda', 'Escribir'],
+                    ['spell', '🔤 Escucha y escribe', 'oye una palabra y toca sus letras', 'Escribir'],
+                    ['english', '🔤 Inglés', 'escucha en inglés y toca el dibujo', 'Inglés'],
+                    ['body', '👃 Touch your nose', 'inglés: toca esa parte del cuerpo', 'Inglés'],
+                    ['ennum', '🔢 Numbers', 'inglés: oye un número y toca su cuadro', 'Inglés'],
+                    ['colors', '🎨 Colores', 'lleva cada color a su nombre', 'Colores']];
   var ALL_LETTERS = [];
   SILABAS.forEach(function (x) {
     var c = window.letrasDe(x[0])[0];
     if (ALL_LETTERS.indexOf(c) < 0) ALL_LETTERS.push(c);
   });
 
+  // Pantalla de inicio en carpetas: Números, Leer, Escribir, Inglés y Colores.
+  // currentFolder: null = se ven las carpetas; si no, los juegos de esa carpeta.
+  var currentFolder = null;
+  var elFolderBack = document.getElementById('folderBack');
+  var folderButtons = Array.prototype.slice.call(document.querySelectorAll('.folder[data-folder]'));
+  var gameGroups = Array.prototype.slice.call(document.querySelectorAll('.group-games'));
+  var elFolders = document.querySelector('.group-folders');
+  function folderGames(f) {
+    var g = document.querySelector('.group-games[data-folder="' + f + '"]');
+    return g ? Array.prototype.slice.call(g.querySelectorAll('.mode[data-mode]')).filter(function (b) { return !b.hidden; }) : [];
+  }
+  function layoutGroup(g) {   // columnas y tamaño de las tarjetas según cuántas hay
+    var vis = Array.prototype.slice.call(g.querySelectorAll('.mode:not([hidden])')), n = vis.length;
+    vis.forEach(function (b) { b.classList.remove('span-last'); });
+    var cols = n <= 3 ? n : n === 4 ? 2 : 3;
+    var rows = Math.ceil(n / Math.max(cols, 1));
+    g.style.setProperty('--cols', Math.max(cols, 1));
+    g.style.setProperty('--cols-p', Math.max(1, Math.min(n, 2)));
+    if (n > 1 && n % 2) vis[n - 1].classList.add('span-last');   // la que queda sola, centrada (vertical)
+    var elModes = document.querySelector('.modes');
+    elModes.style.setProperty('--lcols', Math.max(cols, 1));
+    elModes.style.setProperty('--lrows', Math.max(rows, 1));
+    elModes.style.setProperty('--prows', Math.max(Math.ceil(n / 2), 1));
+  }
   function applyModes() {
-    var sizes = {};
     modeButtons.forEach(function (b) {
       b.hidden = settings.hiddenModes.indexOf(b.dataset.mode) >= 0;
-      b.classList.remove('span-last');
     });
-    // si un grupo se queda sin modos, se oculta su recuadro; si no, sus columnas
-    // se ajustan a los que quedan para que no haya huecos
-    Array.prototype.forEach.call(document.querySelectorAll('.mode-group'), function (g) {
-      var vis = g.querySelectorAll('.mode:not([hidden])'), n = vis.length;
-      g.hidden = !n;
-      var letters = g.classList.contains('group-letters');
-      var cols = letters ? (n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : 4) : 1;
-      g.style.setProperty('--cols', cols);
-      g.style.setProperty('--cols-p', Math.max(1, Math.min(n, 2)));
-      if (n > 1 && n % 2) vis[n - 1].classList.add('span-last');   // la que queda sola, centrada (vertical)
-      sizes[letters ? 'l' : 'n'] = { n: n, cols: cols };
-    });
-    // tamaño de las tarjetas según cuántas filas y columnas hay
-    var L = sizes.l || { n: 0, cols: 0 }, N = sizes.n || { n: 0, cols: 0 };
-    var lcols = L.cols + (N.n ? 1 : 0);
-    var lrows = Math.max(L.n ? Math.ceil(L.n / L.cols) : 0, N.n);
-    var prows = (N.n ? 1 : 0) + Math.ceil(L.n / 2);
-    var elModes = document.querySelector('.modes');
-    elModes.style.setProperty('--lcols', Math.max(lcols, 1));
-    elModes.style.setProperty('--lrows', Math.max(lrows, 1));
-    elModes.style.setProperty('--prows', Math.max(prows, 1));
+    // una carpeta sin juegos no sale
+    folderButtons.forEach(function (f) { f.hidden = !folderGames(f.dataset.folder).length; });
+    if (currentFolder && folderGames(currentFolder).length < 2) currentFolder = null;
+    elFolders.hidden = !!currentFolder;
+    gameGroups.forEach(function (g) { g.hidden = g.dataset.folder !== currentFolder; });
+    elFolderBack.hidden = !currentFolder;
+    layoutGroup(currentFolder ? document.querySelector('.group-games[data-folder="' + currentFolder + '"]') : elFolders);
   }
+  folderButtons.forEach(function (f) {
+    f.addEventListener('click', function () {
+      var games = folderGames(f.dataset.folder);
+      unlockSound();
+      if (games.length === 1) { games[0].click(); return; }   // con un solo juego, se abre directamente
+      currentFolder = f.dataset.folder;
+      applyModes();
+    });
+  });
+  elFolderBack.addEventListener('click', function () { currentFolder = null; applyModes(); });
   applyModes();
 
   // Toque corto en el regalo: álbum. Mantenerlo 3 segundos: rincón de padres.
