@@ -1564,3 +1564,62 @@ html, body {
   .y-stage { flex-direction: column; }
   .y-text { font-size: min(9vh, calc(95vw / var(--len, 10))); }
 }
+
+/* ---------- Navidad: «El taller de los elfos» ---------- */
+.folder-xmas, .mode-elves { background: #c0392b; box-shadow: 0 8px 0 #8e2418; }
+.mode-elves .art-chip { color: #1f9d45; }
+.elvesg { grid-template-rows: auto minmax(0, 1fr) auto; }
+.x-stage { display: flex; align-items: center; justify-content: center; gap: calc(var(--gap) * 1.5); min-height: 0; }
+.x-elf { height: min(100%, 42vh); aspect-ratio: 100 / 150; flex: none; }
+.x-elf svg { width: 100%; height: 100%; display: block; }
+.x-elf.cheer { animation: hopSmall .6s ease; }
+.x-sign { border: 0; cursor: pointer; font: inherit; font-weight: 900; color: var(--ink); background: #fff; border-radius: clamp(14px, 3vmin, 28px);
+  padding: .1em .45em; font-size: min(13vh, 10vw); line-height: 1; display: flex; align-items: flex-start; gap: .25em;
+  box-shadow: 0 8px 0 #8e2418, inset 0 0 0 .09em #e5383b; }
+.x-sign.lit { animation: hopSmall .6s ease; }
+.x-num { display: flex; flex-direction: column; align-items: center; }
+.x-op { color: #1f9d45; }
+.x-dots { display: none; flex-wrap: wrap; justify-content: center; gap: .05em; max-width: 1.5em; margin-top: .08em; }
+.x-dots b { width: .2em; height: .2em; border-radius: 50%; background: #1e6fe0; }
+.x-sign.hint .x-dots { display: flex; }
+.x-sack { position: relative; height: min(100%, 46vh); aspect-ratio: 100 / 110; flex: none; }
+.x-sack-art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .2)); }
+.x-sack .x-tie { display: none; }
+.x-sack.closed .x-tie { display: inline; }
+.x-sack.closed .x-mouth, .x-sack.closed .x-in { display: none; }
+.x-sack.closed { animation: hopSmall .6s ease 2; }
+.x-sack.nope { animation: wiggle .4s ease; }
+.x-in { position: absolute; left: 12%; right: 12%; top: 32%; bottom: 8%; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; }
+.x-gift { border: 0; background: none; padding: 0; cursor: pointer; line-height: 1; filter: hue-rotate(var(--h, 0deg)); touch-action: none; }
+.x-gift.in { font-size: min(7.5vh, 5.5vw); width: 20%; animation: dotIn .25s ease; }
+.x-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap); height: 28vh; height: 28dvh; min-height: 25vh; }
+.x-shelf { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; gap: 4px; padding: 6px 10px; border-radius: clamp(14px, 3vmin, 28px);
+  background: #b5773d; box-shadow: 0 8px 0 #7a4a1e, inset 0 -6px 0 rgba(0, 0, 0, .15); }
+.x-shelf .x-gift { font-size: min(10vh, 6.5vw); }
+.x-shelf .x-gift:active { transform: scale(.9); }
+.x-shelf .x-gift.used { visibility: hidden; }
+.x-ok { width: min(32vw, 44vh); border: 0; border-radius: clamp(18px, 4vmin, 40px); font: inherit; font-weight: 900; color: #fff; cursor: pointer;
+  background: var(--green); box-shadow: 0 8px 0 #1f7a3a; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: min(6vh, 4vw); text-shadow: 0 3px 0 rgba(0, 0, 0, .2); }
+.x-ok span { font-size: 1.8em; line-height: 1; text-shadow: none; }
+.x-ok:active { transform: translateY(4px) scale(.97); }
+@media (orientation: portrait) {
+  .x-stage { flex-wrap: wrap; align-content: center; }
+  .x-elf { height: min(24vh, 40vw); }
+  .x-sack { height: min(26vh, 50vw); }
+  .x-sign { order: -1; flex-basis: auto; font-size: min(10vh, 18vw); }
+  .x-bottom { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .x-shelf { height: 20vh; }
+  .x-shelf .x-gift { font-size: min(8vh, 13vw); }
+  .x-in .x-gift.in { font-size: min(5vh, 9vw); }
+  .x-ok { width: auto; height: 17vh; flex-direction: row; gap: .4em; font-size: min(6vh, 9vw); }
+}
+
+/* Sorpresas de Navidad: el elfo corre (piernas y brazos) y Papá Noel vuela */
+.roach.xmas svg { width: 100%; height: 100%; display: block; }
+.roach.xmas.flip svg { transform: scaleX(-1); }
+.roach.elfo .el-leg, .roach.elfo .el-arm { transform-box: fill-box; transform-origin: 50% 0; animation: elfSwing .15s ease-in-out infinite alternate; }
+.roach.elfo .el-leg.b, .roach.elfo .el-arm.a { animation-direction: alternate-reverse; }
+.roach.noel .rd { transform-box: fill-box; transform-origin: 50% 50%; animation: sbugWalk .3s ease-in-out infinite alternate; }
+@keyframes elfSwing { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@media (prefers-reduced-motion: reduce) { .roach.elfo .el-leg, .roach.elfo .el-arm, .roach.noel .rd { animation: none; } }

@@ -83,7 +83,8 @@
   var elScore10 = document.getElementById('score10');
   var elScore11 = document.getElementById('score11');
   var elScore12 = document.getElementById('score12');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = score;
+  var elScore13 = document.getElementById('score13');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -173,7 +174,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -235,6 +236,13 @@
   CLIPS['memory'] = 'Busca las parejas: el dibujo y su palabra.';
   CLIPS['fish'] = 'Pesca el pez que tiene el nombre del dibujo.';
   CLIPS['sino'] = 'Lee la frase. ¿Es verdad? Toca sí o no.';
+  CLIPS['elves'] = '¡Ayuda al elfo! Mete en el saco los regalos de la suma. Luego toca listo.';
+  CLIPS['mas'] = 'más';
+  CLIPS['elf-faltan'] = 'Faltan regalos.';
+  CLIPS['elf-sobran'] = 'Sobran regalos.';
+  CLIPS['jojojo'] = '¡Jo, jo, jo!';
+  CLIPS['sorpresa-elfo'] = '¡Hola Inés! ¡Soy un elfo de Papá Noel!';
+  CLIPS['sorpresa-noel'] = '¡Jo, jo, jo! ¡Feliz Navidad, Inés!';
   CLIPS['spell'] = 'Escucha la palabra y toca sus letras.';
   CLIPS['ennum'] = 'Escucha el número en inglés y toca su cuadro.';
   (window.MAS_NUMEROS || []).forEach(function (w) { CLIPS[window.inglesClip(w[0])] = w[0]; CLIPS[window.esClip(w[1])] = 'es ' + w[1] + '.'; });
@@ -700,8 +708,10 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = true;
-      if (mode === 'sino') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = true;
+      if (mode === 'elves') {
+        startElves();
+      } else if (mode === 'sino') {
         startSino();
       } else if (mode === 'memory') {
         startMemo();
@@ -759,6 +769,7 @@
     stopMemo();
     stopFish();
     stopSino();
+    stopElves();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -2346,7 +2357,8 @@
                     ['english', '🔤 Inglés', 'escucha en inglés y toca el dibujo', 'Inglés'],
                     ['body', '👃 Touch your nose', 'inglés: toca esa parte del cuerpo', 'Inglés'],
                     ['ennum', '🔢 Numbers', 'inglés: oye un número y toca su cuadro', 'Inglés'],
-                    ['colors', '🎨 Colores', 'lleva cada color a su nombre', 'Colores']];
+                    ['colors', '🎨 Colores', 'lleva cada color a su nombre', 'Colores'],
+                    ['elves', '🧝 Taller de los elfos', 'mete en el saco los regalos de la suma', 'Navidad']];
   var ALL_LETTERS = [];
   SILABAS.forEach(function (x) {
     var c = window.letrasDe(x[0])[0];
@@ -2559,6 +2571,8 @@
     document.getElementById('pRoachNow').onclick = function () { roachRun(); };
     document.getElementById('pRoachPalo').onclick = function () { roachRun('palometa'); };
     document.getElementById('pRoachZapa').onclick = function () { roachRun('zapatero'); };
+    document.getElementById('pRoachElfo').onclick = function () { roachRun('elfo'); };
+    document.getElementById('pRoachNoel').onclick = function () { roachRun('noel'); };
     document.getElementById('pRoachVoice').onclick = function () {
       play(SURPRISES.map(function (x) { return { clip: x.clip, pitch: x.pitch, rate: x.rate }; }));
     };
@@ -2675,7 +2689,7 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
@@ -3297,6 +3311,127 @@
   elYNo.addEventListener('click', function () { sinoAnswer(false); });
   document.getElementById('home14').addEventListener('click', goHome);
 
+  // ---------- «El taller de los elfos»: mete en el saco los regalos de la suma ----------
+  var ELF_SVG = '<svg viewBox="0 0 100 150" aria-hidden="true"><defs><pattern id="elfSt" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="8" height="4" fill="#e5383b"/></pattern></defs>' +
+    '<defs><pattern id="elfSt" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="8" height="4" fill="#e5383b"/></pattern></defs><g class="el-leg a"><path d="M42 112 L40 134" stroke="url(#elfSt)" stroke-width="8" stroke-linecap="round"/><path d="M34 132 Q40 128 46 134 Q40 142 26 140 Q22 134 30 136 Z" fill="#7a3e12"/></g><g class="el-leg b"><path d="M58 112 L60 134" stroke="url(#elfSt)" stroke-width="8" stroke-linecap="round"/><path d="M54 134 Q60 128 66 132 Q72 136 74 132 Q76 140 60 140 Z" fill="#7a3e12"/></g><g class="el-arm a"><path d="M33 86 Q22 94 20 106" stroke="#1f9d45" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="20" cy="108" r="5.5" fill="#f6c9a0"/></g><g class="el-arm b"><path d="M67 86 Q78 94 80 106" stroke="#1f9d45" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="80" cy="108" r="5.5" fill="#f6c9a0"/></g><path d="M34 82 Q50 76 66 82 L72 114 L65 109 L58 115 L50 109 L42 115 L35 109 L28 114 Z" fill="#1f9d45"/><path d="M44 80 L50 92 L56 80 Z" fill="#e5383b"/><rect x="31" y="98" width="38" height="6" fill="#3b2a1a"/><rect x="46" y="97" width="8" height="8" rx="1.5" fill="none" stroke="#ffd60a" stroke-width="2"/><path d="M31 60 L14 50 L30 70 Z" fill="#f6c9a0" stroke="#e4a982" stroke-width="1"/><path d="M69 60 L86 50 L70 70 Z" fill="#f6c9a0" stroke="#e4a982" stroke-width="1"/><circle cx="50" cy="64" r="20" fill="#f6c9a0"/><circle cx="40" cy="70" r="4" fill="#ff9aa8" opacity=".7"/><circle cx="60" cy="70" r="4" fill="#ff9aa8" opacity=".7"/><circle cx="43" cy="62" r="2.8" fill="#222"/><circle cx="57" cy="62" r="2.8" fill="#222"/><circle cx="44" cy="61" r="1" fill="#fff"/><circle cx="58" cy="61" r="1" fill="#fff"/><path d="M43 71 Q50 77 57 71" stroke="#8a3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M29 52 Q36 24 60 14 Q78 8 88 20 Q74 18 66 30 Q72 40 71 52 Z" fill="#e5383b"/><rect x="27" y="47" width="46" height="9" rx="4.5" fill="#fff"/><circle cx="88" cy="22" r="6" fill="#fff"/></svg>';
+  var NOEL_SVG = '<svg viewBox="0 0 300 104" aria-hidden="true"><g class="rd a"><path d="M196 70 L190 96 M206 72 L212 96 M238 70 L234 96 M246 68 L254 94" stroke="#6b3a1e" stroke-width="5" stroke-linecap="round"/><ellipse cx="222" cy="62" rx="30" ry="13" fill="#8b5a2b"/><path d="M248 56 L260 34" stroke="#8b5a2b" stroke-width="9" stroke-linecap="round"/><ellipse cx="266" cy="32" rx="12" ry="8" fill="#8b5a2b"/><circle cx="278" cy="34" r="3.5" fill="#222"/><circle cx="266" cy="29" r="1.8" fill="#222"/><path d="M258 26 Q254 14 246 10 M254 18 L248 20 M264 25 Q266 12 274 6 M267 16 L274 16" stroke="#5a3a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M194 60 Q188 58 188 64" stroke="#8b5a2b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M200 56 L244 56" stroke="#e5383b" stroke-width="3"/><circle cx="222" cy="57" r="3" fill="#ffd60a"/></g><path d="M140 66 Q170 58 200 58" stroke="#5a3a1a" stroke-width="2" fill="none"/><path d="M40 30 Q30 8 56 10 Q78 8 74 34 Z" fill="#c0392b"/><rect x="44" y="12" width="9" height="11" fill="#ffd60a"/><rect x="58" y="16" width="10" height="10" fill="#1e6fe0"/><circle cx="102" cy="46" r="15" fill="#e5383b"/><path d="M112 44 Q124 40 128 30" stroke="#e5383b" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="129" cy="28" r="4.5" fill="#fff"/><circle cx="104" cy="28" r="10" fill="#f6c9a0"/><path d="M92 29 Q93 50 104 50 Q115 50 116 29 Q110 35 104 33 Q98 35 92 29 Z" fill="#fff"/><circle cx="100" cy="26" r="1.8" fill="#222"/><circle cx="109" cy="26" r="1.8" fill="#222"/><circle cx="104.5" cy="30" r="2.4" fill="#f09a8a"/><path d="M94 19 Q100 0 114 4 Q122 6 126 14 Q118 10 115 19 Z" fill="#e5383b"/><rect x="92" y="16" width="25" height="6" rx="3" fill="#fff"/><circle cx="127" cy="15" r="4.5" fill="#fff"/><path d="M18 38 Q14 76 40 82 L130 82 Q150 80 152 54 L124 54 Q118 64 100 64 L40 64 Q36 50 40 38 Z" fill="#e5383b" stroke="#a8262a" stroke-width="2"/><path d="M30 70 L132 70" stroke="#ffd60a" stroke-width="3"/><path d="M24 96 L150 96 Q170 96 172 82" stroke="#ffd60a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 82 L46 96 M120 82 L124 96" stroke="#ffd60a" stroke-width="4"/></svg>';
+  var elElves = document.getElementById('elves');
+  var elXSign = document.getElementById('xSign');
+  var elXSack = document.getElementById('xSack');
+  var elXIn = document.getElementById('xIn');
+  var elXShelf = document.getElementById('xShelf');
+  var elXOk = document.getElementById('xOk');
+  var elXElf = document.getElementById('xElf');
+  elXElf.innerHTML = ELF_SVG.replace(/elfSt/g, 'elfSt2');
+  var NUM_CLIP = [''].concat((window.NUMEROS_PALABRAS || []).map(function (p) { return window.palabraClip(p[0]); }));
+  var GIFT_HUES = [0, 200, 120, 280, 40, 320, 160, 240, 80, 20];
+  var xR = null, xLast = null, xTimers = [], xIntro = false;
+  function stopElves() { xTimers.forEach(clearTimeout); xTimers = []; xR = null; elElves.hidden = true; }
+  function startElves() { elElves.hidden = false; xIntro = true; elvesRound(); }
+  function sayElfSum() {
+    var r = xR;
+    if (!r) return;
+    var list = [];
+    if (xIntro) { xIntro = false; list.push({ clip: 'elves', pitch: 1, rate: 1 }); }
+    list.push({ clip: NUM_CLIP[r.a], pitch: 1, rate: 0.9 }, { clip: 'mas', pitch: 1, rate: 0.9 }, { clip: NUM_CLIP[r.b], pitch: 1, rate: 0.9 });
+    play(list);
+  }
+  function elvesRound() {
+    xTimers.forEach(clearTimeout); xTimers = [];
+    // sumas sin ceros, hasta 5 o 10 (como en Sumas)
+    var list = PAIRS.sum.filter(function (q) { return q[0] >= 1 && q[1] >= 1 && q[0] + q[1] <= settings.maxNum; });
+    var p;
+    do { p = pick(list); } while (xLast && list.length > 1 && p[0] === xLast[0] && p[1] === xLast[1]);
+    xLast = p;
+    xR = { a: p[0], b: p[1], n: 0, misses: 0, busy: false };
+    // el cartel: «2 + 3»; con puntitos debajo si falla (ayuda)
+    elXSign.innerHTML = '';
+    elXSign.classList.remove('hint');
+    [p[0], '+', p[1]].forEach(function (v) {
+      var x = document.createElement('span');
+      x.className = v === '+' ? 'x-op' : 'x-num';
+      x.textContent = v;
+      if (v !== '+') {
+        var d = document.createElement('i');
+        d.className = 'x-dots';
+        for (var k = 0; k < v; k++) d.appendChild(document.createElement('b'));
+        x.appendChild(d);
+      }
+      elXSign.appendChild(x);
+    });
+    elXSack.className = 'x-sack';
+    elXIn.innerHTML = '';
+    elXShelf.innerHTML = '';
+    GIFT_HUES.forEach(function (h, i) {
+      var g = document.createElement('button');
+      g.type = 'button';
+      g.className = 'x-gift';
+      g.textContent = '🎁';
+      g.style.setProperty('--h', h + 'deg');
+      g.setAttribute('aria-label', 'Regalo');
+      g.addEventListener('pointerdown', function (e) { e.preventDefault(); giftIn(g); });
+      elXShelf.appendChild(g);
+    });
+    bounce(elXElf, 'cheer');
+    sayElfSum();
+  }
+  function sayCount() { if (xR.n > 0) play([{ clip: NUM_CLIP[xR.n], pitch: 1.05, rate: 1 }]); }
+  function giftIn(g) {
+    var r = xR;
+    if (!r || r.busy || g.classList.contains('used')) return;
+    unlockSound();
+    g.classList.add('used');
+    r.n++;
+    var s = document.createElement('button');
+    s.type = 'button';
+    s.className = 'x-gift in';
+    s.textContent = '🎁';
+    s.style.setProperty('--h', g.style.getPropertyValue('--h'));
+    s.setAttribute('aria-label', 'Sacar el regalo');
+    s.addEventListener('pointerdown', function (e) {   // tocar un regalo del saco lo devuelve a la mesa
+      e.preventDefault();
+      if (r.busy || r !== xR) return;
+      s.remove(); g.classList.remove('used');
+      r.n--;
+      sayCount();
+    });
+    elXIn.appendChild(s);
+    sayCount();
+  }
+  function elvesOk() {
+    var r = xR;
+    if (!r || r.busy) return;
+    unlockSound();
+    if (!r.n) { bounce(elXSign, 'lit'); sayElfSum(); return; }
+    var sum = r.a + r.b;
+    if (r.n !== sum) {
+      r.misses++;
+      elXSack.classList.remove('nope'); void elXSack.offsetWidth; elXSack.classList.add('nope');
+      elXSign.classList.add('hint');
+      play([{ clip: 'uy', pitch: 1.1, rate: 1 }, { clip: r.n < sum ? 'elf-faltan' : 'elf-sobran', pitch: 1, rate: 0.95 }]);
+      return;
+    }
+    r.busy = true;
+    record('math', 'elfos ' + r.a + ' + ' + r.b, r.misses === 0);
+    var prize = addPoint();
+    elXSack.classList.add('closed');
+    bounce(elXElf, 'cheer');
+    var done = false;
+    function next() {
+      if (done || r !== xR) return;
+      done = true;
+      if (prize) showReward(prize, function () { if (!elElves.hidden) elvesRound(); });
+      else elvesRound();
+    }
+    // "¡Muy bien Inés! Cinco. ¡Jo, jo, jo!"
+    play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }, { clip: NUM_CLIP[sum], pitch: 1, rate: 0.9 }, { clip: 'jojojo', pitch: 1, rate: 1 }],
+         function () { xTimers.push(setTimeout(next, 700)); });
+    xTimers.push(setTimeout(next, 8000));
+  }
+  elXOk.addEventListener('click', elvesOk);
+  elXSign.addEventListener('click', function () { unlockSound(); if (xR && !xR.busy) { bounce(elXSign, 'lit'); sayElfSum(); } });
+  document.getElementById('home15').addEventListener('click', goHome);
+
   // ---------- «Escucha y escribe»: oye una palabra y toca sus letras en el abecedario ----------
   var elSpell = document.getElementById('spell');
   var elSEar = document.getElementById('sEar');
@@ -3779,7 +3914,14 @@
     { kind: 'roach', clip: 'cucaracha', pitch: 1.3, rate: 1.1 },
     { kind: 'zapatero', clip: 'sorpresa-zapatero', pitch: 1.2, rate: 1 },
     { kind: 'palometa', clip: 'sorpresa-palometa', pitch: 1.2, rate: 1 }
-  ].filter(function (x) { return x.kind === 'roach' || bugArt(x.kind); });
+  ].filter(function (x) { return x.kind === 'roach' || bugArt(x.kind); }).concat([
+    { kind: 'elfo', clip: 'sorpresa-elfo', pitch: 1.25, rate: 1.05, xmas: true },   // en Navidad: un elfo corriendo
+    { kind: 'noel', clip: 'sorpresa-noel', pitch: 0.95, rate: 1, xmas: true }       // y Papá Noel en su trineo
+  ]);
+  function isXmas() {   // del 1 de diciembre al 6 de enero
+    var d = new Date();
+    return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+  }
   // La palometa que sale volando: vista desde arriba, con las alas abiertas que se mueven (.pw)
   var PALO_FLY = '<svg class="bug-svg" viewBox="-50 -50 100 100" aria-hidden="true">' +
     '<g class="pw"><path d="M-6 -3 Q-24 -30 -40 -30 Q-44 -16 -26 -3 Z" fill="#bcae9e" stroke="#6b5a48" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 -3 Q8 -34 -10 -46 Q-24 -46 -26 -36 Q-20 -14 -8 -3 Z" fill="#a8998a" stroke="#6b5a48" stroke-width="1.6" stroke-linejoin="round"/><g fill="#6b5a48" opacity=".7"><circle cx="-6" cy="-30" r="2.2"/><circle cx="-14" cy="-20" r="1.8"/><circle cx="0" cy="-16" r="1.6"/><circle cx="-18" cy="-37" r="1.6"/></g><path d="M-24 -38 Q-12 -42 -4 -38" stroke="#d8cdc0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></g>' +
@@ -3790,8 +3932,12 @@
     if (roachOn) return;
     roachOn = true;
     var sp = SURPRISES.filter(function (x) { return x.kind === kind; })[0];
-    if (!sp) do { sp = pick(SURPRISES); } while (SURPRISES.length > 1 && sp === lastSurprise);
+    if (!sp) {
+      var pool = SURPRISES.filter(function (x) { return !x.xmas || isXmas(); });
+      do { sp = pick(pool); } while (pool.length > 1 && sp === lastSurprise);
+    }
     lastSurprise = sp;
+    if (sp.xmas) { xmasRun(sp); return; }
     var fly = sp.kind === 'palometa';
     var W = window.innerWidth, H = window.innerHeight, size = Math.max(60, Math.min(W, H) * 0.16);
     var el = document.createElement('div');
@@ -3845,6 +3991,45 @@
       var hy = sp.kind === 'roach' ? size * 0.32 : size / 2;
       var wob = fly ? Math.sin(t / 140) * size * 0.25 : 0;      // la palometa sube y baja al volar
       el.style.transform = 'translate(' + (pos[0] - size / 2) + 'px,' + (pos[1] - hy + wob) + 'px) rotate(' + ang + 'rad)';
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // El elfo cruza corriendo por abajo; Papá Noel cruza volando por arriba con el trineo
+  function xmasRun(sp) {
+    var W = window.innerWidth, H = window.innerHeight, noel = sp.kind === 'noel';
+    var h = Math.max(70, Math.min(W, H) * (noel ? 0.22 : 0.28)), w = noel ? h * 300 / 104 : h * 100 / 150;
+    var el = document.createElement('div');
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    el.className = 'roach xmas ' + sp.kind + (dir < 0 ? ' flip' : '');
+    el.innerHTML = noel ? NOEL_SVG : ELF_SVG;
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    document.body.appendChild(el);
+    var x = dir > 0 ? -w : W, endX = dir > 0 ? W : -w;
+    var baseY = noel ? H * (0.06 + Math.random() * 0.22) : H - h - Math.max(8, H * 0.03);
+    var speed = (W + w) / (noel ? 7 : 5), fast = false, last = 0, jumpAt = 0;
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (fast) return;
+      fast = true;
+      jumpAt = performance.now();
+      play([{ clip: sp.clip, pitch: sp.pitch, rate: sp.rate }]);
+    });
+    function frame(t) {
+      if (!last) last = t;
+      var dt = Math.min(0.05, (t - last) / 1000);
+      last = t;
+      // al tocarlo se para un momento (el elfo da un salto) y luego se va más deprisa
+      var still = fast && t - jumpAt < 1400;
+      if (!still) x += dir * speed * (fast ? 1.8 : 1) * dt;
+      if ((dir > 0 && x >= endX) || (dir < 0 && x <= endX)) { el.remove(); roachOn = false; scheduleRoach(); return; }
+      var y;
+      if (noel) y = baseY + Math.sin(t / 450) * h * 0.18;
+      else if (still) y = baseY - Math.sin(Math.min(1, (t - jumpAt) / 700) * Math.PI) * h * 0.45;
+      else y = baseY - Math.abs(Math.sin(t / 130)) * h * 0.08;
+      el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
