@@ -9,7 +9,7 @@
   var STORAGE_KEY = 'sumas.aciertos';
   // Ajustes del rincón de padres (se guardan en este dispositivo)
   var SETTINGS_KEY = 'sumas.ajustes';
-  var settings = { timer: 20, maxNum: 10, letters: null, hiddenModes: [], myVoice: true, dictLevel: 0, roach: true, engTheme: 0 };
+  var settings = { timer: 20, maxNum: 10, letters: null, hiddenModes: [], myVoice: true, dictLevel: 0, roach: true, engTheme: 0, review: true };
   try {
     var savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY));
     if (savedSettings) Object.keys(settings).forEach(function (k) {
@@ -29,6 +29,20 @@
     var e = stats[cat][key] || (stats[cat][key] = [0, 0]);
     e[ok ? 0 : 1]++;
     try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (err) {}
+  }
+
+  // Repaso: lo que ha fallado sale más a menudo (3 de cada 10 veces), hasta que lo
+  // acierta 3 veces por cada fallo
+  function weakOf(cat, key) {
+    var e = stats[cat] && stats[cat][key];
+    return e && e[1] > 0 && e[0] < e[1] * 3;
+  }
+  function pickReview(list, cat, keyFn) {
+    if (settings.review !== false && Math.random() < 0.3) {
+      var weak = list.filter(function (x) { return weakOf(cat, keyFn(x)); });
+      if (weak.length) return pick(weak);
+    }
+    return pick(list);
   }
 
   var WORDS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
@@ -625,7 +639,7 @@
       return (mode === 'sum' ? p[0] + p[1] : p[0]) <= settings.maxNum;
     });
     var pair;
-    do { pair = list[randInt(list.length)]; }
+    do { pair = pickReview(list, 'math', function (q) { return q[0] + (mode === 'sum' ? ' + ' : ' − ') + q[1]; }); }
     while (current && list.length > 1 && pair[0] === current.a && pair[1] === current.b);
 
     var result = mode === 'sum' ? pair[0] + pair[1] : pair[0] - pair[1];
@@ -812,7 +826,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'syl';
-      b.textContent = noTildes(s);          // en pantalla sin tildes; el audio sí las respeta
+      b.textContent = s;                    // con su tilde (LE-ÓN)
       b.setAttribute('aria-label', s.toLowerCase());
       b.addEventListener('click', function () { tapSyl(i, b); });
       elSyls.appendChild(b);
@@ -921,11 +935,11 @@
       word.className = 'ex-word';
       var marked = false;
       ex[0].split('-').forEach(function (part) {
-        var txt = noTildes(part);
-        if (!marked && txt.indexOf(syl) === 0) {
+        var txt = part;
+        if (!marked && noTildes(txt).indexOf(syl) === 0) {
           var hl = document.createElement('span');
           hl.className = 'hl';
-          hl.textContent = syl;
+          hl.textContent = txt.slice(0, syl.length);
           word.appendChild(hl);
           txt = txt.slice(syl.length);
           marked = true;
@@ -1046,7 +1060,7 @@
   });
   // Cómo suena: BA y VA, YA y LLA, GE y JE suenan igual; nunca salen juntas
   function soundOf(syl) {
-    return syl.toLowerCase().replace(/^v/, 'b').replace(/^ll/, 'y').replace(/^g([ei])/, 'j$1');
+    return noTildes(syl).toLowerCase().replace(/^v/, 'b').replace(/^ll/, 'y').replace(/^g([ei])/, 'j$1');
   }
   var quizLevel = { groups: 3, hits: 0 };   // empieza con M, P y L
   try {
@@ -1097,14 +1111,14 @@
       var text = noTildes(w.replace(/-/g, ''));
       if (seen[text] || text.length > 8 || w.split('-').length > 3) return;
       seen[text] = true;
-      QUIZ_WORDS.push({ text: text, sils: noTildes(w).split('-'), emoji: emoji, clip: window.palabraClip(w) });
+      QUIZ_WORDS.push({ text: text, sils: w.split('-'), emoji: emoji, clip: window.palabraClip(w) });   // text sin tildes; sils, con
     }
     (window.PALABRAS || []).forEach(function (p) { add(p[0], p[1]); });
     SILABAS.forEach(function (x) { x[1].forEach(function (ex) { add(ex[0], ex[1]); }); });
   })();
   // Números del 1 al 10: la cifra es el dibujo; salen una de cada cuatro veces
   var QUIZ_NUMS = (window.NUMEROS_PALABRAS || []).map(function (p) {
-    return { text: noTildes(p[0].replace(/-/g, '')), sils: noTildes(p[0]).split('-'), emoji: p[1], num: true, clip: window.palabraClip(p[0]) };
+    return { text: noTildes(p[0].replace(/-/g, '')), sils: p[0].split('-'), emoji: p[1], num: true, clip: window.palabraClip(p[0]) };
   });
 
   // Lee y toca: la palabra escrita, sin voz, y 4 dibujos (los mismos parecidos que en «Mira y lee»)
@@ -1116,7 +1130,7 @@
   }
   function wordRound() {
     var target, pool = QUIZ_NUMS.length && Math.random() < 0.25 ? QUIZ_NUMS : QUIZ_WORDS;
-    do { target = pick(pool); } while (target === quizLast && pool.length > 1);
+    do { target = pickReview(pool, 'word', function (w) { return w.text; }); } while (target === quizLast && pool.length > 1);
     // con un número, las otras opciones también son números (CUATRO / CINCO, SEIS / SIETE...)
     var others = pool.filter(function (w) { return w !== target && w.emoji !== target.emoji && w.text !== target.text; });
     var opts = [target];
@@ -1138,7 +1152,7 @@
   (function () {
     var seen = {};
     function add(w, emoji) {
-      var sils = noTildes(w).split('-'), text = sils.join('');
+      var sils = w.split('-'), text = noTildes(sils.join(''));
       if (seen[text] || sils.length < 3 || sils.length > 4) return;
       if (!sils.every(function (s) { return s.length <= 2; })) return;
       seen[text] = true;
@@ -1153,7 +1167,7 @@
 
   function buildRound() {
     var target;
-    do { target = pick(BUILD_WORDS); } while (target === quizLast && BUILD_WORDS.length > 1);
+    do { target = pickReview(BUILD_WORDS, 'build', function (w) { return w.text; }); } while (target === quizLast && BUILD_WORDS.length > 1);
     var sounds = target.sils.map(soundOf);
     // nunca una que suene igual que una de las buenas (VA / BA)
     var cand = BUILD_POOL.filter(function (s) { return sounds.indexOf(soundOf(s)) < 0; });
@@ -1619,12 +1633,13 @@
       word.className = 'ex-word';
       var t = noTildes(w.text), at = t.indexOf(letter);   // la letra, resaltada
       var cs = function (x) { return low ? x.toLowerCase() : x; };
-      word.appendChild(document.createTextNode(cs(t.slice(0, at))));
+      var tt = w.text.replace(/-/g, '');
+      word.appendChild(document.createTextNode(cs(tt.slice(0, at))));
       var hl = document.createElement('span');
       hl.className = 'hl';
-      hl.textContent = cs(letter);
+      hl.textContent = cs(tt.charAt(at));
       word.appendChild(hl);
-      word.appendChild(document.createTextNode(cs(t.slice(at + 1))));
+      word.appendChild(document.createTextNode(cs(tt.slice(at + 1))));
       btn.appendChild(em);
       btn.appendChild(word);
       btn.addEventListener('click', function () {
@@ -1680,7 +1695,7 @@
       var text = noTildes(w.replace(/-/g, ''));
       if (seen[text] || !/^[A-ZÑ]+$/.test(text)) return;
       seen[text] = true;
-      WRITE_WORDS.push({ text: text, emoji: emoji, clip: window.palabraClip(w), sils: noTildes(w).split('-'), nsyl: w.split('-').length });
+      WRITE_WORDS.push({ text: text, show: w.replace(/-/g, ''), emoji: emoji, clip: window.palabraClip(w), sils: noTildes(w).split('-'), nsyl: w.split('-').length });
     }
     (window.PALABRAS || []).forEach(function (p) { add(p[0], p[1]); });
     SILABAS.forEach(function (x) { x[1].forEach(function (ex) { add(ex[0], ex[1]); }); });
@@ -1714,7 +1729,7 @@
     }
     if (!list.length) list = WRITE_WORDS.filter(function (w) { return w.text.length <= 4 && canWrite(w.text); });
     var w;
-    do { w = pick(list); } while (list.length > 1 && wItem && w.text === wItem.text);
+    do { w = pickReview(list, 'write', function (x) { return x.text; }); } while (list.length > 1 && wItem && w.text === wItem.text);
     return w;
   }
   // Sílaba en la que está la letra pos, y si esa letra es la primera de su sílaba
@@ -1750,7 +1765,7 @@
   function missItem() {
     var list = WRITE_WORDS.filter(function (w) { return w.text.length >= 3 && w.text.length <= 7 && missingPositions(w.text).length; });
     var w;
-    do { w = pick(list); } while (wItem && w.text === wItem.text && list.length > 1);
+    do { w = pickReview(list, 'miss', function (x) { return x.text; }); } while (wItem && w.text === wItem.text && list.length > 1);
     var ps = missingPositions(w.text);
     var pos = ps[0] === 0 && Math.random() < 0.6 ? 0 : pick(ps);   // muchas veces, la primera
     return { text: w.text, emoji: w.emoji, clip: w.clip, pos: pos };
@@ -1779,7 +1794,7 @@
     for (var k = 0; k < wItem.text.length; k++) {
       var sl = document.createElement('span');
       sl.className = 'tslot';
-      sl.textContent = wItem.text.charAt(k);
+      sl.textContent = (wItem.show || wItem.text).charAt(k);
       if (tmode === 'tmiss' && k === wItem.pos) { sl.className = 'tslot miss'; sl.textContent = '?'; }
       if (tmode === 'tword') {
         sl.className = 'tslot' + (k < wItem.pos ? ' done' : k === wItem.pos ? ' cur' : '') +
@@ -1857,7 +1872,7 @@
       if (tmode === 'tmiss') {
         var sl = slots[wItem.pos];
         sl.className = 'tslot done';
-        sl.textContent = wItem.text.charAt(wItem.pos);
+        sl.textContent = (wItem.show || wItem.text).charAt(wItem.pos);
         bounce(sl, 'lit');
       }
     }
@@ -2574,6 +2589,9 @@
     var elBugsShow = document.getElementById('pBugsShow');
     elBugsShow.checked = !!settings.bugsShow;
     elBugsShow.onchange = function () { settings.bugsShow = elBugsShow.checked; saveSettings(); };
+    var elReview = document.getElementById('pReview');
+    elReview.checked = settings.review !== false;
+    elReview.onchange = function () { settings.review = elReview.checked; saveSettings(); };
     document.getElementById('pRoachNow').onclick = function () { roachRun(); };
     document.getElementById('pRoachPalo').onclick = function () { roachRun('palometa'); };
     document.getElementById('pRoachZapa').onclick = function () { roachRun('zapatero'); };
@@ -2700,6 +2718,9 @@
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
         saveBody();
+      } else if (what === 'elfcol') {
+        elfLvl = { n: ELF_MIN, streak: 0, bad: 0 };
+        saveElfLvl();
       } else if (what === 'eng') {
         eng = { lvl: 1, hits: 0 };
         saveEng();
@@ -3347,7 +3368,7 @@
     // sumas sin ceros, hasta 5 o 10 (como en Sumas)
     var list = PAIRS.sum.filter(function (q) { return q[0] >= 1 && q[1] >= 1 && q[0] + q[1] <= settings.maxNum; });
     var p;
-    do { p = pick(list); } while (xLast && list.length > 1 && p[0] === xLast[0] && p[1] === xLast[1]);
+    do { p = pickReview(list, 'math', function (q) { return 'elfos ' + q[0] + ' + ' + q[1]; }); } while (xLast && list.length > 1 && p[0] === xLast[0] && p[1] === xLast[1]);
     xLast = p;
     xR = { a: p[0], b: p[1], n: 0, misses: 0, busy: false };
     // el cartel: «2 + 3»; con puntitos debajo si falla (ayuda)
@@ -3486,7 +3507,7 @@
     for (var k = 0; k < sp.w.text.length; k++) {
       var sl = document.createElement('span');
       sl.className = 's-slot' + (k < sp.pos ? ' done' : k === sp.pos ? ' cur' : '') + (k > 0 && sylStarts(sp.w, k) ? ' gap' : '');
-      sl.textContent = k < sp.pos ? sp.w.text.charAt(k) : ' ';
+      sl.textContent = k < sp.pos ? (sp.w.show || sp.w.text).charAt(k) : ' ';
       elSWord.appendChild(sl);
     }
   }
@@ -3494,7 +3515,7 @@
     sTimers.forEach(clearTimeout); sTimers = [];
     var w;
     var group = pick(SPELL_BY_SYL);
-    do { w = pick(group); } while (sLast && w.text === sLast && group.length > 1);
+    do { w = pickReview(group, 'spell', function (x) { return x.text; }); } while (sLast && w.text === sLast && group.length > 1);
     sLast = w.text;
     sp = { w: w, pos: 0, misses: 0, fails: 0, busy: false };
     elSPic.textContent = w.emoji;
@@ -3619,7 +3640,7 @@
     nButtons.forEach(function (b) { b.className = 'n-box'; });
     var t;
     var pool = EN_NUMS.filter(function (x) { return x.n <= nMax; });
-    do { t = pick(pool); } while (nLast && t.n === nLast && pool.length > 1);
+    do { t = pickReview(pool, 'ennum', function (x) { return x.en + ' (' + x.n + ')'; }); } while (nLast && t.n === nLast && pool.length > 1);
     nLast = t.n;
     nRound = { num: t, misses: 0, busy: false };
     askEnNum();
@@ -3702,7 +3723,7 @@
     // en automático, la mitad de las veces sale el último tema abierto
     var th = (!settings.engTheme && themes.length > 1 && Math.random() < 0.5) ? themes[themes.length - 1] : pick(themes);
     var target;
-    do { target = pick(th.items); } while (quizLast && target.en === quizLast.en && th.items.length > 1);
+    do { target = pickReview(th.items, 'english', function (x) { return x.en; }); } while (quizLast && target.en === quizLast.en && th.items.length > 1);
     var opts = [target].concat(shuffle(th.items.filter(function (w) { return w !== target; })).slice(0, 3));
     return { answer: target, options: shuffle(opts), clip: target.clip };
   }
@@ -3742,7 +3763,14 @@
   var elElfCol = document.getElementById('elfcol');
   var elEWord = document.getElementById('eWord');
   var elERow = document.getElementById('eRow');
-  var ELF_N = 5;
+  var ELFCOL_KEY = 'sumas.elfcol';
+  var ELF_MIN = 3, ELF_MAX = 6, ELF_UP = 5;    // 5 aciertos seguidos a la primera: un elfo más
+  var elfLvl = { n: ELF_MIN, streak: 0, bad: 0 };
+  try { var elfSaved = JSON.parse(localStorage.getItem(ELFCOL_KEY)); if (elfSaved && elfSaved.n) elfLvl = elfSaved; } catch (e) {}
+  function saveElfLvl() { try { localStorage.setItem(ELFCOL_KEY, JSON.stringify(elfLvl)); } catch (e) {} }
+  // colores que se confunden: hasta el último nivel no salen juntos
+  var ELF_SIMILAR = [['ROJO', 'ROSA', 'NARANJA'], ['NARANJA', 'AMARILLO'], ['GRIS', 'BLANCO'], ['NEGRO', 'MARRÓN', 'GRIS'], ['MORADO', 'AZUL', 'ROSA']];
+  function elfSimilar(a, b) { return ELF_SIMILAR.some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
   var eR = null, eLast = null, eTimers = [], eIntro = false;
   function elfArt(hex, id) {   // el elfo con el gorro y el traje de ese color
     return ELF_SVG.replace(/elfSt/g, id).replace(/#1f9d45/g, hex)
@@ -3754,9 +3782,17 @@
   function elfColRound() {
     eTimers.forEach(clearTimeout); eTimers = [];
     var target;
-    do { target = pick(COLORES); } while (eLast && target === eLast);
+    do { target = pickReview(COLORES, 'color', function (c) { return 'elfo ' + c[0]; }); } while (eLast && target === eLast);
     eLast = target;
-    var set = shuffle([target].concat(shuffle(COLORES.filter(function (c) { return c !== target; })).slice(0, ELF_N - 1)));
+    var n = Math.max(ELF_MIN, Math.min(ELF_MAX, elfLvl.n)), set = [target];
+    shuffle(COLORES.filter(function (c) { return c !== target; })).forEach(function (c) {
+      if (set.length >= n) return;
+      if (n < ELF_MAX && set.some(function (x) { return elfSimilar(x[0], c[0]); })) return;
+      set.push(c);
+    });
+    shuffle(COLORES).forEach(function (c) { if (set.length < n && set.indexOf(c) < 0) set.push(c); });   // por si acaso
+    set = shuffle(set);
+    elERow.className = 'e-row n' + set.length;
     eR = { target: target, misses: 0, busy: false };
     elEWord.textContent = target[0];
     elEWord.style.setProperty('--len', target[0].length);
@@ -3792,6 +3828,10 @@
     }
     r.busy = true;
     record('color', 'elfo ' + r.target[0], r.misses === 0);
+    // nivel: 5 seguidos a la primera, un elfo más; 2 rondas seguidas con fallos, uno menos
+    if (r.misses === 0) { elfLvl.bad = 0; if (++elfLvl.streak >= ELF_UP && elfLvl.n < ELF_MAX) { elfLvl.n++; elfLvl.streak = 0; } }
+    else { elfLvl.streak = 0; if (++elfLvl.bad >= 2 && elfLvl.n > ELF_MIN) { elfLvl.n--; elfLvl.bad = 0; } }
+    saveElfLvl();
     var prize = addPoint();
     b.classList.remove('hint');
     b.classList.add('yes');

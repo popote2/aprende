@@ -1648,3 +1648,14 @@ html, body {
   .e-elf:nth-child(4) { grid-column: 2 / span 2; }
   .e-word { font-size: min(11vh, calc(85vw / var(--len, 5))); }
 }
+
+/* Elfos de colores: de 3 a 6 elfos */
+.e-row.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.e-row.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.e-row.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (orientation: portrait) {
+  .e-row.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 60%); align-content: center; }
+  .e-row.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
+  .e-row.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
+  .e-row.n3 .e-elf, .e-row.n4 .e-elf, .e-row.n6 .e-elf { grid-column: auto; }
+}
