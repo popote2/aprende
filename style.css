@@ -1623,3 +1623,28 @@ html, body {
 .roach.noel .rd { transform-box: fill-box; transform-origin: 50% 50%; animation: sbugWalk .3s ease-in-out infinite alternate; }
 @keyframes elfSwing { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
 @media (prefers-reduced-motion: reduce) { .roach.elfo .el-leg, .roach.elfo .el-arm, .roach.noel .rd { animation: none; } }
+
+/* ---------- Navidad: «Elfos de colores» ---------- */
+.mode-elfcol { background: #1f9d45; box-shadow: 0 8px 0 #146c2f; }
+.mode-elfcol .art-chip { color: #c0392b; }
+.elfcolg { grid-template-rows: auto auto minmax(0, 1fr); }
+.e-top { display: flex; justify-content: center; }
+.e-word { background: #fff; color: var(--ink); font-weight: 900; border-radius: clamp(14px, 3vmin, 28px); padding: .08em .5em; line-height: 1.15;
+  font-size: min(15vh, calc(80vw / var(--len, 5))); box-shadow: 0 8px 0 #8e2418, inset 0 0 0 .07em #e5383b; letter-spacing: .04em; }
+.e-word.lit { animation: hopSmall .6s ease; }
+.e-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); min-height: 0; }
+.e-elf { border: 0; padding: 4% 2%; cursor: pointer; min-height: 0; border-radius: clamp(18px, 4vmin, 40px); background: rgba(255, 255, 255, .55);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .08); animation: dotIn .35s ease both; display: flex; align-items: center; justify-content: center; }
+.e-elf svg { width: 100%; height: 100%; max-height: 100%; display: block; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .2)); }
+.e-elf:active { transform: scale(.96); }
+.e-elf.nope { animation: wiggle .4s ease; }
+.e-elf.hint { animation: glow .9s ease infinite alternate; background: #fff6c2; }
+.e-elf.yes { background: #c9f2d4; box-shadow: 0 6px 0 #1f9d45, inset 0 0 0 5px var(--green); }
+.e-elf.yes svg { animation: hop .5s ease 2; }
+.e-elf.dim { opacity: .35; }
+@media (orientation: portrait) {
+  .e-row { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
+  .e-elf { grid-column: span 2; }
+  .e-elf:nth-child(4) { grid-column: 2 / span 2; }
+  .e-word { font-size: min(11vh, calc(85vw / var(--len, 5))); }
+}
