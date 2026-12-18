@@ -20,10 +20,10 @@
 
   // Lo que más falla: { math: { '3 + 4': [aciertos, fallos] }, syl: {...}, word: {...} }
   var STATS_KEY = 'sumas.fallos';
-  var stats = { math: {}, syl: {}, word: {}, build: {}, trace: {}, write: {}, miss: {}, color: {}, english: {}, body: {}, ennum: {}, spell: {} };
+  var stats = { math: {}, syl: {}, word: {}, build: {}, trace: {}, write: {}, miss: {}, color: {}, english: {}, body: {}, ennum: {}, spell: {}, count: {} };
   try {
     var savedStats = JSON.parse(localStorage.getItem(STATS_KEY));
-    if (savedStats) ['math', 'syl', 'word', 'build', 'trace', 'write', 'miss', 'color', 'english', 'body', 'ennum', 'spell'].forEach(function (k) { if (savedStats[k]) stats[k] = savedStats[k]; });
+    if (savedStats) ['math', 'syl', 'word', 'build', 'trace', 'write', 'miss', 'color', 'english', 'body', 'ennum', 'spell', 'count'].forEach(function (k) { if (savedStats[k]) stats[k] = savedStats[k]; });
   } catch (e) {}
   function record(cat, key, ok) {
     var e = stats[cat][key] || (stats[cat][key] = [0, 0]);
@@ -99,7 +99,8 @@
   var elScore12 = document.getElementById('score12');
   var elScore13 = document.getElementById('score13');
   var elScore14 = document.getElementById('score14');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = score;
+  var elScore15 = document.getElementById('score15');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -189,7 +190,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -253,6 +254,8 @@
   CLIPS['sino'] = 'Lee la frase. ¿Es verdad? Toca sí o no.';
   CLIPS['elves'] = '¡Ayuda al elfo! Mete en el saco los regalos de la suma. Luego toca listo.';
   CLIPS['mas'] = 'más';
+  CLIPS['lcount'] = 'Lee la frase, cuenta, y escribe el número con el dedo.';
+  CLIPS['no-entiendo'] = 'No lo entiendo. Escríbelo otra vez.';
   CLIPS['elfcol'] = 'Lee el color y toca el elfo de ese color.';
   CLIPS['elf-faltan'] = 'Faltan regalos.';
   CLIPS['elf-sobran'] = 'Sobran regalos.';
@@ -724,8 +727,10 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = true;
-      if (mode === 'elves') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = true;
+      if (mode === 'lcount') {
+        startLCount();
+      } else if (mode === 'elves') {
         startElves();
       } else if (mode === 'elfcol') {
         startElfCol();
@@ -789,6 +794,7 @@
     stopSino();
     stopElves();
     stopElfCol();
+    stopLCount();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -2369,6 +2375,7 @@
                     ['fish', '🎣 Pesca palabras', 'pesca el pez con el nombre del dibujo', 'Leer'],
                     ['sino', '👍 ¿Sí o no?', 'lee una frase corta y dice si es verdad', 'Leer'],
                     ['build', '🧩 Forma palabras', 'ordena las sílabas', 'Leer'],
+                    ['lcount', '🧜 Lee y cuenta', 'lee «sirenas azules», cuéntalas y escribe el número', 'Leer'],
                     ['trace', '☝️ Traza letras', 'repasa letras con el dedo', 'Escribir'],
                     ['tlow', '☝️ Vocales minúsculas', 'repasa a, e, i, o, u con el dedo', 'Escribir'],
                     ['tword', '✏️ Dictado', 'escribe lo que oye, letra a letra', 'Escribir'],
@@ -2672,7 +2679,7 @@
     var elStats = document.getElementById('pStats');
     elStats.innerHTML = '';
     var any = false;
-    [['math', 'Sumas y restas'], ['syl', 'Sílabas'], ['word', 'Palabras'], ['build', 'Formar palabras'], ['trace', 'Trazar letras'], ['write', 'Dictado'], ['miss', 'La letra que falta'], ['color', 'Colores'], ['english', 'Inglés'], ['body', 'Touch your nose'], ['ennum', 'Números en inglés'], ['spell', 'Escucha y escribe']].forEach(function (c) {
+    [['math', 'Sumas y restas'], ['syl', 'Sílabas'], ['word', 'Palabras'], ['build', 'Formar palabras'], ['trace', 'Trazar letras'], ['write', 'Dictado'], ['miss', 'La letra que falta'], ['color', 'Colores'], ['english', 'Inglés'], ['body', 'Touch your nose'], ['ennum', 'Números en inglés'], ['spell', 'Escucha y escribe'], ['count', 'Lee y cuenta']].forEach(function (c) {
       var rows = Object.keys(stats[c[0]]).map(function (k) { return [k, stats[c[0]][k][0], stats[c[0]][k][1]]; })
         .filter(function (r) { return r[2] > 0; })
         .sort(function (a, b) { return (b[2] - a[2]) || (b[2] / (b[1] + b[2]) - a[2] / (a[1] + a[2])); })
@@ -2713,7 +2720,7 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
@@ -3848,6 +3855,279 @@
     eTimers.push(setTimeout(next, 6000));
   }
   document.getElementById('home16').addEventListener('click', goHome);
+
+  // ---------- «Lee y cuenta»: lee «SIRENAS AZULES», cuéntalas y escribe el número con el dedo ----------
+  // Reconocedor de cifras escritas con el dedo (nube de puntos, como $P): no importa el orden ni el sentido de los trazos
+  var DIGIT_TPL = {
+    1: [[[[50,5],[50,95]]], [[[32,25],[50,5],[50,95]]], [[[32,25],[50,5],[50,95]], [[30,95],[70,95]]]],
+    2: [[[[20,25],[30,10],[50,5],[70,10],[78,25],[72,45],[20,95],[80,95]]], [[[22,28],[34,9],[58,5],[76,18],[72,42],[40,75],[22,95],[80,95]]]],
+    3: [[[[20,15],[40,5],[65,8],[75,22],[65,40],[45,48],[68,55],[80,72],[70,90],[45,97],[20,88]]], [[[20,5],[78,5],[45,45],[70,55],[80,75],[65,93],[40,97],[20,88]]]],
+    4: [[[[60,5],[15,65],[85,65]], [[65,30],[65,95]]], [[[25,5],[20,55],[80,55]], [[65,5],[65,95]]], [[[60,95],[60,5],[15,65],[85,65]]], [[[25,5],[20,55],[80,55]], [[70,30],[70,95]]]],
+    5: [[[[72,5],[30,5],[25,45],[50,38],[72,48],[78,70],[68,90],[45,97],[20,88]]], [[[30,5],[25,45],[50,38],[72,48],[78,70],[68,90],[45,97],[20,88]], [[30,5],[75,5]]]],
+    6: [[[[70,8],[50,5],[30,20],[20,50],[22,78],[40,95],[62,93],[76,75],[68,55],[48,50],[28,60],[22,72]]]],
+    7: [[[[15,5],[85,5],[40,95]]], [[[15,5],[85,5],[40,95]], [[30,50],[70,50]]], [[[20,20],[22,5],[85,5],[45,95]]]],
+    8: [[[[70,15],[50,5],[28,15],[30,35],[50,48],[72,62],[75,82],[55,96],[30,90],[25,70],[50,48],[70,32],[70,15]]], 'ring'],
+    9: [[[[75,25],[60,8],[38,8],[25,25],[35,45],[55,47],[75,30],[75,95]]], [[[75,25],[60,8],[38,8],[25,25],[35,45],[55,47],[75,30],[72,70],[60,95],[40,95]]]]
+  };
+  var P_N = 32;
+  function pResample(strokes) {
+    var pts = [], len = 0, k, s, i;
+    strokes.forEach(function (st) { for (i = 1; i < st.length; i++) len += Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]); });
+    var I = len / (P_N - 1), D = 0;
+    for (s = 0; s < strokes.length; s++) {
+      var st = strokes[s].map(function (p) { return p.slice(); });
+      if (!st.length) continue;
+      if (s === 0 || !pts.length) pts.push(st[0].slice());
+      for (i = 1; i < st.length; i++) {
+        var d = Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]);
+        if (I > 0 && D + d >= I) {
+          var t = (I - D) / d, q = [st[i - 1][0] + t * (st[i][0] - st[i - 1][0]), st[i - 1][1] + t * (st[i][1] - st[i - 1][1])];
+          pts.push(q); st.splice(i, 0, q); D = 0;
+        } else D += d;
+      }
+    }
+    while (pts.length < P_N) pts.push(pts[pts.length - 1].slice());
+    return pts.slice(0, P_N);
+  }
+  function pNormalize(strokes) {
+    var pts = pResample(strokes), minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, cx = 0, cy = 0;
+    pts.forEach(function (p) { minX = Math.min(minX, p[0]); minY = Math.min(minY, p[1]); maxX = Math.max(maxX, p[0]); maxY = Math.max(maxY, p[1]); });
+    var sc = Math.max(maxX - minX, maxY - minY) || 1;
+    pts = pts.map(function (p) { return [(p[0] - minX) / sc, (p[1] - minY) / sc]; });
+    pts.forEach(function (p) { cx += p[0]; cy += p[1]; });
+    cx /= pts.length; cy /= pts.length;
+    return pts.map(function (p) { return [p[0] - cx, p[1] - cy]; });
+  }
+  function pCloud(a, b, start) {
+    var n = a.length, used = [], sum = 0, i = start;
+    do {
+      var best = 1e9, bj = -1;
+      for (var j = 0; j < n; j++) if (!used[j]) { var d = Math.hypot(a[i][0] - b[j][0], a[i][1] - b[j][1]); if (d < best) { best = d; bj = j; } }
+      used[bj] = true;
+      sum += (1 - ((i - start + n) % n) / n) * best;
+      i = (i + 1) % n;
+    } while (i !== start);
+    return sum;
+  }
+  function pDist(a, b) {
+    var step = Math.floor(Math.pow(a.length, 0.5)), m = 1e9;
+    for (var i = 0; i < a.length; i += step) m = Math.min(m, pCloud(a, b, i), pCloud(b, a, i));
+    return m;
+  }
+  var DIGIT_CLOUDS = [];
+  Object.keys(DIGIT_TPL).forEach(function (dg) {
+    DIGIT_TPL[dg].forEach(function (t) {
+      if (t === 'ring') {   // 8 con dos redondeles
+        var c1 = [], c2 = [];
+        for (var a = 0; a <= 24; a++) { var r = a / 24 * Math.PI * 2; c1.push([50 + 20 * Math.sin(r), 26 - 21 * Math.cos(r)]); c2.push([50 + 24 * Math.sin(r), 72 - 24 * Math.cos(r)]); }
+        t = [c1, c2];
+      }
+      DIGIT_CLOUDS.push({ d: +dg, pts: pNormalize(t) });
+    });
+  });
+  // devuelve { d: cifra más parecida, best: distancia, dist: {cifra: distancia} }
+  function recognizeDigit(strokes) {
+    var pts = pNormalize(strokes), dist = {};
+    DIGIT_CLOUDS.forEach(function (c) { var x = pDist(pts, c.pts); if (dist[c.d] === undefined || x < dist[c.d]) dist[c.d] = x; });
+    var best = null;
+    Object.keys(dist).forEach(function (k) { if (best === null || dist[k] < dist[best]) best = k; });
+    return { d: +best, best: dist[best], dist: dist };
+  }
+
+  var SIRENA_SVG = '<svg viewBox="0 0 100 150" aria-hidden="true"><path d="M30 34 Q28 10 50 10 Q72 10 70 34 Q74 60 66 72 L34 72 Q26 60 30 34 Z" fill="#7a3e12"/><path d="M38 52 Q50 58 62 52 L64 80 Q50 84 36 80 Z" fill="#f6c9a0"/><path d="M36 56 Q26 66 22 76" stroke="#f6c9a0" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M64 56 Q74 66 78 76" stroke="#f6c9a0" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="44" cy="64" r="5.5" fill="#fff0f5" stroke="#e8a0b8" stroke-width="1.5"/><circle cx="56" cy="64" r="5.5" fill="#fff0f5" stroke="#e8a0b8" stroke-width="1.5"/><path class="ch" d="M35 78 Q50 84 65 78 Q72 100 60 118 Q54 128 56 134 L44 134 Q46 124 42 116 Q30 100 35 78 Z" fill="#1e6fe0" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/><path class="ch" d="M50 130 Q34 128 24 142 Q38 146 50 138 Q62 146 76 142 Q66 128 50 130 Z" fill="#1e6fe0" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/><path d="M42 92 Q46 96 50 92 Q54 96 58 92 M44 104 Q48 108 52 104 Q55 108 58 104" stroke="rgba(255,255,255,.45)" stroke-width="1.6" fill="none"/><circle cx="50" cy="36" r="15" fill="#f6c9a0"/><path d="M35 32 Q38 18 50 18 Q62 18 65 32 Q58 24 50 25 Q42 24 35 32 Z" fill="#7a3e12"/><circle cx="44.5" cy="36" r="2.4" fill="#222"/><circle cx="55.5" cy="36" r="2.4" fill="#222"/><circle cx="45.3" cy="35.2" r=".8" fill="#fff"/><circle cx="56.3" cy="35.2" r=".8" fill="#fff"/><circle cx="41" cy="41" r="3" fill="#ff9aa8" opacity=".7"/><circle cx="59" cy="41" r="3" fill="#ff9aa8" opacity=".7"/><path d="M45 43 Q50 47 55 43" stroke="#8a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="62" cy="22" r="4" fill="#fff" stroke="#e8a0b8" stroke-width="1.2"/></svg>';
+  var UNI_SVG = '<svg viewBox="0 0 140 130" aria-hidden="true"><path d="M28 64 Q8 70 10 100 Q20 88 30 80 Z" fill="#fff" stroke="#c9c2d6" stroke-width="1.5"/><g class="ch" fill="#ff7eb6" stroke="rgba(0,0,0,.3)" stroke-width="1.5"><rect x="36" y="80" width="11" height="36" rx="5"/><rect x="54" y="82" width="11" height="34" rx="5"/><rect x="76" y="82" width="11" height="34" rx="5"/><rect x="92" y="80" width="11" height="36" rx="5"/><ellipse cx="68" cy="74" rx="42" ry="22"/><path d="M92 64 L100 30 Q104 20 116 22 L132 34 Q138 42 130 46 L116 46 L108 72 Z"/></g><g fill="#5a4a3a"><rect x="35" y="112" width="13" height="6" rx="2"/><rect x="53" y="112" width="13" height="6" rx="2"/><rect x="75" y="112" width="13" height="6" rx="2"/><rect x="91" y="112" width="13" height="6" rx="2"/></g><path d="M104 24 Q90 28 88 44 Q86 58 94 66 Q96 52 102 46 Q98 40 104 24 Z" fill="#fff" stroke="#c9c2d6" stroke-width="1.5"/><path d="M112 22 L122 0 L118 24 Z" fill="#ffd60a" stroke="#d4a900" stroke-width="1.2"/><path d="M108 20 L104 12 L112 18 Z" fill="#fff"/><circle cx="117" cy="32" r="2.8" fill="#222"/><circle cx="117.8" cy="31.2" r=".9" fill="#fff"/><circle cx="130" cy="41" r="1.4" fill="#5a4a3a"/><circle cx="121" cy="39" r="3" fill="#ff9aa8" opacity=".6"/></svg>';
+  // [id, masculino, sílabas en plural, dibujo]
+  var LC_KINDS = [
+    { id: 'elfo', m: true, sils: ['EL', 'FOS'], art: function (hex, id) { return elfArt(hex, id); } },
+    { id: 'sirena', m: false, sils: ['SI', 'RE', 'NAS'], art: function (hex) { return SIRENA_SVG.replace(/#1e6fe0/g, hex); } },
+    { id: 'unicornio', m: true, sils: ['U', 'NI', 'COR', 'NIOS'], art: function (hex) { return UNI_SVG.replace(/#ff7eb6/g, hex); } }
+  ];
+  // [color, hex, plural masculino, plural femenino]
+  var LC_COLORS = [['ROJO', '#e5383b', ['RO', 'JOS'], ['RO', 'JAS']], ['AZUL', '#1e6fe0', ['A', 'ZU', 'LES'], ['A', 'ZU', 'LES']],
+                   ['VERDE', '#1f9d45', ['VER', 'DES'], ['VER', 'DES']], ['AMARILLO', '#ffd60a', ['A', 'MA', 'RI', 'LLOS'], ['A', 'MA', 'RI', 'LLAS']],
+                   ['ROSA', '#ff7eb6', ['RO', 'SAS'], ['RO', 'SAS']], ['MORADO', '#8338c9', ['MO', 'RA', 'DOS'], ['MO', 'RA', 'DAS']]];
+  LC_KINDS.forEach(function (k) {
+    LC_COLORS.forEach(function (c) { CLIPS['lc-' + k.id + '-' + window.clipNorm(c[0])] = k.sils.join('').toLowerCase() + ' ' + (k.m ? c[2] : c[3]).join('').toLowerCase() + '.'; });
+  });
+  var elLCount = document.getElementById('lcount');
+  var elLText = document.getElementById('lText');
+  var elLScene = document.getElementById('lScene');
+  var elLPad = document.getElementById('lPad');
+  var elLCanvas = document.getElementById('lCanvas');
+  var elLGuide = document.getElementById('lGuide');
+  var elLSaid = document.getElementById('lSaid');
+  var elLClear = document.getElementById('lClear');
+  var lcR = null, lcTimers = [], lcIntro = false, lcLast = null, lcCheck = null;
+  var lcStrokes = [], lcDrawing = null;
+  function stopLCount() { lcTimers.forEach(clearTimeout); lcTimers = []; clearTimeout(lcCheck); lcR = null; elLCount.hidden = true; }
+  function startLCount() { elLCount.hidden = false; lcIntro = true; lcRound(); }
+  function lcRound() {
+    lcTimers.forEach(clearTimeout); lcTimers = [];
+    var kind, col;
+    do { kind = pick(LC_KINDS); col = pick(LC_COLORS); } while (lcLast === kind.id + col[0]);
+    lcLast = kind.id + col[0];
+    var key = kind.sils.join('') + ' ' + (kind.m ? col[2] : col[3]).join('');
+    var ans = 1 + randInt(5);
+    var total = Math.min(9, Math.max(ans + 2, 6 + randInt(4)));
+    var items = [];
+    for (var k = 0; k < ans; k++) items.push({ kind: kind, col: col, good: true });
+    // los otros: el mismo personaje de otro color, y otro personaje del mismo color (hay que leer las dos palabras)
+    var others = [];
+    LC_KINDS.forEach(function (kk) { LC_COLORS.forEach(function (cc) { if (kk !== kind || cc !== col) others.push({ kind: kk, col: cc }); }); });
+    var sameKind = others.filter(function (o) { return o.kind === kind; }), sameCol = others.filter(function (o) { return o.col === col; });
+    if (items.length < total) items.push(pick(sameKind));
+    if (items.length < total) items.push(pick(sameCol));
+    while (items.length < total) items.push(pick(pick([sameKind, sameCol, others])));
+    lcR = { kind: kind, col: col, ans: ans, key: key, misses: 0, busy: false, clip: 'lc-' + kind.id + '-' + window.clipNorm(col[0]) };
+    // la frase, por sílabas
+    elLText.innerHTML = '';
+    [kind.sils, kind.m ? col[2] : col[3]].forEach(function (sils, i) {
+      var wd = document.createElement('span');
+      wd.className = 'l-w' + (i ? ' l-col' : '');
+      sils.forEach(function (sy) { var x = document.createElement('span'); x.className = 'qsyl'; x.textContent = sy; wd.appendChild(x); });
+      elLText.appendChild(wd);
+    });
+    elLText.style.setProperty('--len', key.length + 4);
+    bounce(elLText, 'lit');
+    // los personajes, repartidos en una cuadrícula de 3 x 3 (algunos huecos vacíos)
+    elLScene.innerHTML = '';
+    var cells = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, items.length).sort(function (a, b) { return a - b; });
+    shuffle(items).forEach(function (it, i) {
+      var c = document.createElement('div');
+      c.className = 'l-ch ' + it.kind.id;
+      c.style.gridRow = (Math.floor(cells[i] / 3) + 1);
+      c.style.gridColumn = (cells[i] % 3 + 1);
+      c.style.animationDelay = (i * 60) + 'ms';
+      c.innerHTML = it.kind.art(it.col[1], 'elfSt-l' + i);
+      c.lcGood = !!it.good;
+      elLScene.appendChild(c);
+    });
+    lcClearPad(true);
+    if (lcIntro) { lcIntro = false; play([{ clip: 'lcount', pitch: 1, rate: 1 }]); }
+  }
+  // ---- el recuadro para escribir ----
+  var lcCtx = null;
+  function lcSize() {
+    var r = elLCanvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (!r.width) return;
+    elLCanvas.width = Math.round(r.width * dpr); elLCanvas.height = Math.round(r.height * dpr);
+    lcCtx = elLCanvas.getContext && elLCanvas.getContext('2d');
+    lcRedraw();
+  }
+  function lcRedraw() {
+    if (!lcCtx) return;
+    var W = elLCanvas.width, H = elLCanvas.height, dpr = window.devicePixelRatio || 1;
+    lcCtx.clearRect(0, 0, W, H);
+    lcCtx.lineCap = lcCtx.lineJoin = 'round';
+    lcCtx.strokeStyle = '#1e3a8a';
+    lcCtx.lineWidth = Math.max(6 * dpr, Math.min(W, H) * 0.05);
+    lcStrokes.forEach(function (st) {
+      lcCtx.beginPath();
+      st.forEach(function (p, i) { if (i) lcCtx.lineTo(p[0] * dpr, p[1] * dpr); else lcCtx.moveTo(p[0] * dpr, p[1] * dpr); });
+      if (st.length === 1) lcCtx.lineTo(st[0][0] * dpr + 0.1, st[0][1] * dpr);
+      lcCtx.stroke();
+    });
+  }
+  function lcClearPad(newRound) {
+    clearTimeout(lcCheck);
+    lcStrokes = []; lcDrawing = null;
+    elLSaid.textContent = ''; elLSaid.className = 'l-said';
+    if (newRound) { elLGuide.textContent = ''; elLPad.classList.remove('guide'); }
+    lcSize();
+  }
+  function lcPoint(e) { var r = elLCanvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  elLCanvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (!lcR || lcR.busy) return;
+    unlockSound();
+    clearTimeout(lcCheck);
+    if (elLSaid.textContent) { lcStrokes = []; elLSaid.textContent = ''; elLSaid.className = 'l-said'; }
+    if (!lcCtx) lcSize();
+    try { elLCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    lcDrawing = [lcPoint(e)];
+    lcStrokes.push(lcDrawing);
+    lcRedraw();
+  });
+  elLCanvas.addEventListener('pointermove', function (e) {
+    if (!lcDrawing) return;
+    e.preventDefault();
+    lcDrawing.push(lcPoint(e));
+    lcRedraw();
+  });
+  function lcUp() {
+    if (!lcDrawing) return;
+    lcDrawing = null;
+    clearTimeout(lcCheck);
+    lcCheck = setTimeout(lcJudge, 1300);   // cuando deja de escribir un momento, se mira
+  }
+  elLCanvas.addEventListener('pointerup', lcUp);
+  elLCanvas.addEventListener('pointercancel', lcUp);
+  elLClear.addEventListener('click', function () { unlockSound(); if (lcR && !lcR.busy) lcClearPad(false); });
+  window.addEventListener('resize', function () { if (!elLCount.hidden) lcSize(); });
+  function lcJudge() {
+    var r = lcR;
+    if (!r || r.busy || !lcStrokes.length) return;
+    var ink = 0, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    lcStrokes.forEach(function (st) { st.forEach(function (p, i) {
+      if (i) ink += Math.hypot(p[0] - st[i - 1][0], p[1] - st[i - 1][1]);
+      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    }); });
+    var big = Math.max(maxX - minX, maxY - minY);
+    var res = recognizeDigit(lcStrokes);
+    var d = res.d;
+    if (res.dist[r.ans] <= res.best * 1.15 + 0.03) d = r.ans;    // si se parece casi igual a la buena, vale
+    if (big < 25 || ink < 30 || (d !== r.ans && res.best > 1.3)) {   // un puntito o un garabato
+      play([{ clip: 'no-entiendo', pitch: 1, rate: 1 }]);
+      lcStrokes = []; lcRedraw();
+      return;
+    }
+    lcStrokes = []; lcRedraw();
+    elLSaid.textContent = d;
+    var ok = d === r.ans;
+    elLSaid.className = 'l-said ' + (ok ? 'ok' : 'bad');
+    var goods = Array.prototype.filter.call(elLScene.children, function (c) { return c.lcGood; });
+    // contar los buenos: van saltando uno a uno, "uno, dos, tres..."
+    function countList() {
+      return goods.map(function (c, i) {
+        return { clip: NUM_CLIP[i + 1], pitch: 1.05, rate: 1, onStart: function () { c.classList.add('yes'); bounce(c, 'hopc'); } };
+      }).concat([{ clip: r.clip, pitch: 1, rate: 0.95 }]);
+    }
+    if (ok) {
+      r.busy = true;
+      record('count', r.key, r.misses === 0);
+      var prize = addPoint();
+      Array.prototype.forEach.call(elLScene.children, function (c) { if (!c.lcGood) c.classList.add('dim'); });
+      var done = false;
+      var next = function () {
+        if (done || r !== lcR) return;
+        done = true;
+        if (prize) showReward(prize, function () { if (!elLCount.hidden) lcRound(); });
+        else lcRound();
+      };
+      play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }].concat(countList()), function () { lcTimers.push(setTimeout(next, 900)); });
+      lcTimers.push(setTimeout(next, 14000));
+      return;
+    }
+    r.misses++;
+    if (r.misses >= 2) {           // segunda vez: se enseña y se pasa a otra
+      r.busy = true;
+      record('count', r.key, false);
+      elLGuide.textContent = r.ans; elLPad.classList.add('guide');
+      play([{ clip: 'uy', pitch: 1.1, rate: 1 }], function () { lcTimers.push(setTimeout(function () { if (r === lcR) lcRound(); }, 1500)); });
+      return;
+    }
+    // primera vez: se cuentan juntos y sale el número en gris para repasarlo
+    r.busy = true;
+    Array.prototype.forEach.call(elLScene.children, function (c) { if (!c.lcGood) c.classList.add('dim'); });
+    play([{ clip: 'uy', pitch: 1.1, rate: 1 }].concat(countList()), function () {
+      if (r !== lcR) return;
+      r.busy = false;
+      Array.prototype.forEach.call(elLScene.children, function (c) { c.classList.remove('dim'); });
+      elLGuide.textContent = r.ans; elLPad.classList.add('guide');
+      elLSaid.textContent = ''; elLSaid.className = 'l-said';
+    });
+  }
+  document.getElementById('home17').addEventListener('click', goHome);
 
   function splatPath() {             // mancha de pintura: un círculo con bultos al azar
     var n = 11, pts = [];
