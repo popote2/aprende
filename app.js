@@ -100,7 +100,9 @@
   var elScore13 = document.getElementById('score13');
   var elScore14 = document.getElementById('score14');
   var elScore15 = document.getElementById('score15');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = score;
+  var elScore16 = document.getElementById('score16');
+  var elScore17 = document.getElementById('score17');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -190,7 +192,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -256,6 +258,11 @@
   CLIPS['mas'] = 'más';
   CLIPS['lcount'] = 'Lee la frase, cuenta, y escribe el número con el dedo.';
   CLIPS['no-entiendo'] = 'No lo entiendo. Escríbelo otra vez.';
+  CLIPS['paint'] = 'Lee la frase. Elige el color, y pinta el personaje.';
+  CLIPS['place'] = 'Lee la frase, y pon los personajes que dice. Luego toca listo.';
+  CLIPS['pn-faltan'] = 'Faltan.';
+  CLIPS['pn-sobran'] = 'Sobran.';
+  CLIPS['elige-color'] = 'Primero elige un color.';
   CLIPS['elfcol'] = 'Lee el color y toca el elfo de ese color.';
   CLIPS['elf-faltan'] = 'Faltan regalos.';
   CLIPS['elf-sobran'] = 'Sobran regalos.';
@@ -727,8 +734,12 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = true;
-      if (mode === 'lcount') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = true;
+      if (mode === 'paint') {
+        startPaint();
+      } else if (mode === 'place') {
+        startPlace();
+      } else if (mode === 'lcount') {
         startLCount();
       } else if (mode === 'elves') {
         startElves();
@@ -795,6 +806,8 @@
     stopElves();
     stopElfCol();
     stopLCount();
+    stopPaint();
+    stopPlace();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -2376,6 +2389,8 @@
                     ['sino', '👍 ¿Sí o no?', 'lee una frase corta y dice si es verdad', 'Leer'],
                     ['build', '🧩 Forma palabras', 'ordena las sílabas', 'Leer'],
                     ['lcount', '🧜 Lee y cuenta', 'lee «sirenas azules», cuéntalas y escribe el número', 'Leer'],
+                    ['paint', '🖌️ Pinta lo que dice', 'lee «un unicornio rosa» y píntalo', 'Leer'],
+                    ['place', '🦄 Pon los que dice', 'lee «tres elfos verdes» y ponlos', 'Leer'],
                     ['trace', '☝️ Traza letras', 'repasa letras con el dedo', 'Escribir'],
                     ['tlow', '☝️ Vocales minúsculas', 'repasa a, e, i, o, u con el dedo', 'Escribir'],
                     ['tword', '✏️ Dictado', 'escribe lo que oye, letra a letra', 'Escribir'],
@@ -2720,7 +2735,7 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
@@ -4128,6 +4143,235 @@
     });
   }
   document.getElementById('home17').addEventListener('click', goHome);
+
+  // ---------- Frases con personajes: «Pinta lo que dice» y «Pon los que dice» ----------
+  var KIND_SING = { elfo: ['EL', 'FO'], sirena: ['SI', 'RE', 'NA'], unicornio: ['U', 'NI', 'COR', 'NIO'] };
+  var COL_SING = { ROJO: [['RO', 'JO'], ['RO', 'JA']], AZUL: [['A', 'ZUL'], ['A', 'ZUL']], VERDE: [['VER', 'DE'], ['VER', 'DE']],
+                   AMARILLO: [['A', 'MA', 'RI', 'LLO'], ['A', 'MA', 'RI', 'LLA']], ROSA: [['RO', 'SA'], ['RO', 'SA']], MORADO: [['MO', 'RA', 'DO'], ['MO', 'RA', 'DA']] };
+  var NUM_SILS = [null, null, ['DOS'], ['TRES'], ['CUA', 'TRO'], ['CIN', 'CO']];
+  LC_KINDS.forEach(function (k) {
+    LC_COLORS.forEach(function (c) {
+      CLIPS['pc-' + k.id + '-' + window.clipNorm(c[0])] = (k.m ? 'un ' : 'una ') + KIND_SING[k.id].join('').toLowerCase() + ' ' + COL_SING[c[0]][k.m ? 0 : 1].join('').toLowerCase() + '.';
+    });
+  });
+  // la frase por sílabas; cls: clase de cada palabra (número en rojo, color en azul)
+  function phraseInto(el, words, cls) {
+    el.innerHTML = '';
+    var len = 0;
+    words.forEach(function (sils, i) {
+      var wd = document.createElement('span');
+      wd.className = 'l-w' + (cls[i] ? ' ' + cls[i] : '');
+      sils.forEach(function (sy) { var x = document.createElement('span'); x.className = 'qsyl'; x.textContent = sy; wd.appendChild(x); });
+      el.appendChild(wd);
+      len += sils.join('').length + sils.length * 0.3 + 1;
+    });
+    el.style.setProperty('--len', len + 2);
+    bounce(el, 'lit');
+  }
+  function singPhrase(kind, col) {   // UN ELFO ROJO / UNA SIRENA ROJA
+    return [kind.m ? ['UN'] : ['U', 'NA'], KIND_SING[kind.id], COL_SING[col[0]][kind.m ? 0 : 1]];
+  }
+  function pickKindCol(last) {
+    var k, c;
+    do { k = pick(LC_KINDS); c = pick(LC_COLORS); } while (last === k.id + c[0]);
+    return [k, c];
+  }
+
+  // «Pinta lo que dice»: lee «UN UNICORNIO ROSA», elige el color y pinta ese personaje
+  var elPaint = document.getElementById('paint');
+  var elPText = document.getElementById('pText');
+  var elPScene = document.getElementById('pScene');
+  var elPPal = document.getElementById('pPal');
+  var PAINT_BLANK = '#eef0f3';
+  var pR = null, pTimers = [], pIntro = false, pLast = null;
+  function stopPaint() { pTimers.forEach(clearTimeout); pTimers = []; pR = null; elPaint.hidden = true; }
+  function startPaint() { elPaint.hidden = false; pIntro = true; paintRound(); }
+  function paintRound() {
+    pTimers.forEach(clearTimeout); pTimers = [];
+    var kc = pickKindCol(pLast), kind = kc[0], col = kc[1];
+    pLast = kind.id + col[0];
+    pR = { kind: kind, col: col, sel: null, misses: 0, busy: false, clip: 'pc-' + kind.id + '-' + window.clipNorm(col[0]) };
+    phraseInto(elPText, singPhrase(kind, col), ['', '', 'l-col']);
+    elPScene.innerHTML = '';
+    shuffle(LC_KINDS.slice()).forEach(function (k, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'p-ch';
+      b.pKind = k;
+      b.pId = 'elfSt-p' + i;
+      b.innerHTML = k.art(PAINT_BLANK, b.pId);
+      b.setAttribute('aria-label', k.id);
+      b.style.animationDelay = (i * 80) + 'ms';
+      b.addEventListener('click', function () { paintTap(b); });
+      elPScene.appendChild(b);
+    });
+    elPPal.innerHTML = '';
+    shuffle(LC_COLORS.slice()).forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'p-pot';
+      b.pCol = c;
+      b.setAttribute('aria-label', 'Pintura');
+      b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + splatPath() + '" fill="' + c[1] + '" stroke="rgba(0,0,0,.2)" stroke-width="2"/></svg>';
+      b.addEventListener('click', function () {
+        if (!pR || pR.busy) return;
+        unlockSound();
+        pR.sel = c;
+        Array.prototype.forEach.call(elPPal.children, function (x) { x.classList.toggle('sel', x === b); });
+        bounce(b, 'lit');
+      });
+      elPPal.appendChild(b);
+    });
+    if (pIntro) { pIntro = false; play([{ clip: 'paint', pitch: 1, rate: 1 }]); }
+  }
+  function paintTap(b) {
+    var r = pR;
+    if (!r || r.busy) return;
+    unlockSound();
+    if (!r.sel) { bounce(elPPal, 'nope'); play([{ clip: 'elige-color', pitch: 1, rate: 1 }]); return; }
+    b.innerHTML = b.pKind.art(r.sel[1], b.pId);
+    bounce(b, 'lit');
+    var ok = b.pKind === r.kind && r.sel === r.col;
+    if (!ok) {
+      r.misses++;
+      r.busy = true;
+      b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+      play([{ clip: 'uy', pitch: 1.1, rate: 1 }]);
+      pTimers.push(setTimeout(function () {     // la pintura se borra y vuelve a intentarlo
+        if (r !== pR) return;
+        b.innerHTML = b.pKind.art(PAINT_BLANK, b.pId);
+        r.busy = false;
+        if (r.misses >= 2) {                    // ayuda: brillan el personaje y el color buenos
+          Array.prototype.forEach.call(elPScene.children, function (x) { if (x.pKind === r.kind) x.classList.add('hint'); });
+          Array.prototype.forEach.call(elPPal.children, function (x) { if (x.pCol === r.col) x.classList.add('hint'); });
+        }
+      }, 1000));
+      return;
+    }
+    r.busy = true;
+    record('count', 'pinta: ' + elPText.textContent, r.misses === 0);
+    var prize = addPoint();
+    Array.prototype.forEach.call(elPScene.children, function (x) { x.classList.remove('hint'); if (x !== b) x.classList.add('dim'); });
+    b.classList.add('yes');
+    var done = false;
+    function next() {
+      if (done || r !== pR) return;
+      done = true;
+      if (prize) showReward(prize, function () { if (!elPaint.hidden) paintRound(); });
+      else paintRound();
+    }
+    play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }, { clip: r.clip, pitch: 1, rate: 0.95 }], function () { pTimers.push(setTimeout(next, 800)); });
+    pTimers.push(setTimeout(next, 7000));
+  }
+  document.getElementById('home18').addEventListener('click', goHome);
+
+  // «Pon los que dice»: lee «TRES ELFOS VERDES» y pon justo esos en el escenario
+  var elPlace = document.getElementById('place');
+  var elNText = document.getElementById('nText');
+  var elNStage = document.getElementById('nStage');
+  var elNTray = document.getElementById('nTray');
+  var elNOk = document.getElementById('nOk');
+  var NPLACE_MAX = 10;
+  var npR = null, npTimers = [], npIntro = false, npLastKC = null, npSeq = 0;
+  function stopPlace() { npTimers.forEach(clearTimeout); npTimers = []; npR = null; elPlace.hidden = true; }
+  function startPlace() { elPlace.hidden = false; npIntro = true; placeRound(); }
+  function placeRound() {
+    npTimers.forEach(clearTimeout); npTimers = [];
+    var kc = pickKindCol(npLastKC), kind = kc[0], col = kc[1];
+    npLastKC = kind.id + col[0];
+    var n = 1 + randInt(5);
+    var target = { kind: kind, col: col };
+    npR = { target: target, n: n, misses: 0, busy: false,
+           clip: n === 1 ? 'pc-' + kind.id + '-' + window.clipNorm(col[0]) : 'lc-' + kind.id + '-' + window.clipNorm(col[0]) };
+    if (n === 1) phraseInto(elNText, singPhrase(kind, col), ['l-num', '', 'l-col']);
+    else phraseInto(elNText, [NUM_SILS[n], kind.sils, kind.m ? col[2] : col[3]], ['l-num', '', 'l-col']);
+    // la bandeja: el bueno, el mismo de otro color, otro del mismo color y uno más
+    var opts = [target];
+    function add(list) { list = shuffle(list.filter(function (o) { return !opts.some(function (x) { return x.kind === o.kind && x.col === o.col; }); })); if (list.length) opts.push(list[0]); }
+    var all = [];
+    LC_KINDS.forEach(function (k) { LC_COLORS.forEach(function (c) { all.push({ kind: k, col: c }); }); });
+    add(all.filter(function (o) { return o.kind === kind; }));
+    add(all.filter(function (o) { return o.col === col; }));
+    add(all);
+    elNTray.innerHTML = '';
+    shuffle(opts).forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'np-opt';
+      b.nOpt = o;
+      b.innerHTML = o.kind.art(o.col[1], 'elfSt-t' + i);
+      b.setAttribute('aria-label', 'Poner');
+      b.addEventListener('click', function () { placeAdd(o); bounce(b, 'lit'); });
+      elNTray.appendChild(b);
+    });
+    elNStage.innerHTML = '';
+    if (npIntro) { npIntro = false; play([{ clip: 'place', pitch: 1, rate: 1 }]); }
+  }
+  function placeAdd(o) {
+    var r = npR;
+    if (!r || r.busy) return;
+    unlockSound();
+    if (elNStage.children.length >= NPLACE_MAX) { bounce(elNStage, 'nope'); return; }
+    var c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'np-ch';
+    c.nOpt = o;
+    c.innerHTML = o.kind.art(o.col[1], 'elfSt-s' + (npSeq++));
+    c.setAttribute('aria-label', 'Quitar');
+    c.addEventListener('click', function () {   // tocar uno del escenario lo quita
+      if (!npR || npR.busy) return;
+      c.remove();
+      var k = elNStage.children.length;
+      if (k) play([{ clip: NUM_CLIP[k], pitch: 1.05, rate: 1 }]);
+    });
+    elNStage.appendChild(c);
+    play([{ clip: NUM_CLIP[elNStage.children.length], pitch: 1.05, rate: 1 }]);   // los va contando
+  }
+  function placeOk() {
+    var r = npR;
+    if (!r || r.busy) return;
+    unlockSound();
+    var items = Array.prototype.slice.call(elNStage.children);
+    if (!items.length) { bounce(elNText, 'lit'); return; }
+    var good = items.filter(function (c) { return c.nOpt.kind === r.target.kind && c.nOpt.col === r.target.col; });
+    var bad = items.filter(function (c) { return good.indexOf(c) < 0; });
+    if (bad.length || good.length !== r.n) {
+      r.misses++;
+      var list = [{ clip: 'uy', pitch: 1.1, rate: 1 }];
+      if (bad.length) {          // los que no son se sacuden y se van
+        r.busy = true;
+        bad.forEach(function (c) { c.classList.add('nope'); });
+        npTimers.push(setTimeout(function () { if (r !== npR) return; bad.forEach(function (c) { c.remove(); }); r.busy = false; }, 800));
+      } else {
+        list.push({ clip: good.length < r.n ? 'pn-faltan' : 'pn-sobran', pitch: 1, rate: 1 });
+        bounce(elNStage, 'nope');
+      }
+      if (r.misses >= 2) {       // ayuda: brilla el bueno de la bandeja
+        Array.prototype.forEach.call(elNTray.children, function (b) { if (b.nOpt === r.target) b.classList.add('hint'); });
+      }
+      play(list);
+      return;
+    }
+    r.busy = true;
+    record('count', 'pon: ' + elNText.textContent, r.misses === 0);
+    var prize = addPoint();
+    var done = false;
+    function next() {
+      if (done || r !== npR) return;
+      done = true;
+      if (prize) showReward(prize, function () { if (!elPlace.hidden) placeRound(); });
+      else placeRound();
+    }
+    // "¡Muy bien Inés! uno, dos, tres... elfos verdes."
+    var list2 = [{ clip: 'muy-bien', pitch: 1.1, rate: 1 }];
+    if (r.n > 1) good.forEach(function (c, i) { list2.push({ clip: NUM_CLIP[i + 1], pitch: 1.05, rate: 1, onStart: function () { c.classList.add('yes'); bounce(c, 'hopc'); } }); });
+    else good[0].classList.add('yes');
+    list2.push({ clip: r.clip, pitch: 1, rate: 0.95 });
+    play(list2, function () { npTimers.push(setTimeout(next, 900)); });
+    npTimers.push(setTimeout(next, 12000));
+  }
+  elNOk.addEventListener('click', placeOk);
+  document.getElementById('home19').addEventListener('click', goHome);
 
   function splatPath() {             // mancha de pintura: un círculo con bultos al azar
     var n = 11, pts = [];

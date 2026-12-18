@@ -1698,3 +1698,54 @@ html, body {
   .l-text { font-size: min(8vh, calc(140vw / var(--len, 14))); }
   .l-guide, .l-said { font-size: min(28vh, 60vw); }
 }
+
+/* ---------- «Pinta lo que dice» y «Pon los que dice» ---------- */
+.mode-paint { background: #db2777; box-shadow: 0 8px 0 #9d174d; }
+.mode-paint .art-chip { color: #9d174d; }
+.mode-place { background: #7c3aed; box-shadow: 0 8px 0 #5b21b6; }
+.mode-place .art-chip { color: var(--red); }
+.l-num { color: var(--red); }
+.paintg { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.p-scene { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); min-height: 0; border-radius: clamp(18px, 4vmin, 40px);
+  padding: 8px; background: linear-gradient(#bfe6ff, #e9f7ff 60%, #c9f2d4); }
+.p-ch { border: 0; background: none; padding: 2%; cursor: pointer; min-height: 0; min-width: 0; border-radius: 24px; animation: dotIn .35s ease both;
+  display: flex; align-items: center; justify-content: center; }
+.p-ch svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .2)); }
+.p-ch.lit { animation: hopSmall .5s ease; }
+.p-ch.nope { animation: wiggle .4s ease; }
+.p-ch.hint { background: rgba(255, 230, 102, .5); animation: glow .9s ease infinite alternate; }
+.p-ch.yes { background: rgba(201, 242, 212, .8); }
+.p-ch.yes svg { animation: hop .5s ease 2; }
+.p-ch.dim { opacity: .35; }
+.p-pal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); height: 22vh; height: 22dvh; padding: 8px 10px;
+  border-radius: clamp(18px, 4vmin, 40px); background: #b5773d; box-shadow: 0 8px 0 #7a4a1e; }
+.p-pal.nope { animation: wiggle .4s ease; }
+.p-pot { border: 0; background: none; padding: 4%; cursor: pointer; min-height: 0; border-radius: 50%; transition: transform .15s; }
+.p-pot svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .25)); }
+.p-pot.sel { transform: scale(1.12); background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 5px #fff; }
+.p-pot.lit { animation: hopSmall .4s ease; }
+.p-pot.hint { animation: glow .9s ease infinite alternate; }
+.placeg { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.np-stage { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; min-height: 0; padding: 8px;
+  border-radius: clamp(18px, 4vmin, 40px); background: linear-gradient(#bfe6ff, #e9f7ff 60%, #c9f2d4); }
+.np-stage.nope { animation: wiggle .4s ease; }
+.np-ch { border: 0; background: none; padding: 0; cursor: pointer; min-height: 0; min-width: 0; animation: dotIn .3s ease both; }
+.np-ch svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .18)); }
+.np-ch.nope { animation: wiggle .4s ease infinite; opacity: .6; }
+.np-ch.yes svg { filter: drop-shadow(0 0 6px #ffe066) drop-shadow(0 0 3px #ffe066); }
+.np-ch.hopc { animation: hop .45s ease; }
+.np-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap); height: 26vh; height: 26dvh; min-height: 25vh; }
+.np-tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); padding: 8px 10px; border-radius: clamp(18px, 4vmin, 40px);
+  background: #b5773d; box-shadow: 0 8px 0 #7a4a1e; }
+.np-opt { border: 0; background: rgba(255, 255, 255, .25); border-radius: 18px; padding: 4%; cursor: pointer; min-height: 0; min-width: 0; }
+.np-opt svg { width: 100%; height: 100%; display: block; }
+.np-opt:active { transform: scale(.94); }
+.np-opt.lit { animation: hopSmall .3s ease; }
+.np-opt.hint { animation: glow .9s ease infinite alternate; background: rgba(255, 230, 102, .6); }
+@media (orientation: portrait) {
+  .p-pal { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; height: 24vh; }
+  .np-stage { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  .np-bottom { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .np-tray { height: 17vh; }
+  .placeg .x-ok { width: auto; height: 12vh; flex-direction: row; gap: .4em; font-size: min(6vh, 9vw); }
+}

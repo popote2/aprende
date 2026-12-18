@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=97">
+  <link rel="stylesheet" href="style.css?v=98">
 </head>
 <body>
   <main class="app" id="game">
@@ -183,6 +183,43 @@
       </div>
     </header>
     <section class="mem-grid" id="memGrid"></section>
+  </main>
+
+  <!-- «Pinta lo que dice» -->
+  <main class="app paintg" id="paint" hidden>
+    <header class="top">
+      <button class="home" id="home18" type="button" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-8.3l.9.8a1 1 0 0 0 1.3-1.5z"/></svg>
+      </button>
+      <div class="top-space"></div>
+      <div class="score" aria-label="Aciertos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z"/></svg>
+        <span id="score16">0</span>
+      </div>
+    </header>
+    <div class="l-top"><div class="l-text" id="pText"></div></div>
+    <section class="p-scene" id="pScene"></section>
+    <section class="p-pal" id="pPal"></section>
+  </main>
+
+  <!-- «Pon los que dice» -->
+  <main class="app placeg" id="place" hidden>
+    <header class="top">
+      <button class="home" id="home19" type="button" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-8.3l.9.8a1 1 0 0 0 1.3-1.5z"/></svg>
+      </button>
+      <div class="top-space"></div>
+      <div class="score" aria-label="Aciertos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z"/></svg>
+        <span id="score17">0</span>
+      </div>
+    </header>
+    <div class="l-top"><div class="l-text" id="nText"></div></div>
+    <section class="np-stage" id="nStage"></section>
+    <section class="np-bottom">
+      <div class="np-tray" id="nTray"></div>
+      <button class="x-ok" id="nOk" type="button" aria-label="Listo"><span>✔</span><b>¡LISTO!</b></button>
+    </section>
   </main>
 
   <!-- «Lee y cuenta» -->
@@ -658,6 +695,14 @@
           <span class="mode-art"><span class="art-emoji">🧜</span><span class="art-chip">3 SIRENAS</span></span>
           <span class="mode-name">Lee y cuenta</span>
         </button>
+        <button class="mode mode-paint" type="button" data-mode="paint" aria-label="Pinta lo que dice">
+          <span class="mode-art"><span class="art-emoji">🖌️</span><span class="art-chip">UN ELFO</span></span>
+          <span class="mode-name">Pinta lo que dice</span>
+        </button>
+        <button class="mode mode-place" type="button" data-mode="place" aria-label="Pon los que dice">
+          <span class="mode-art"><span class="art-emoji">🦄</span><span class="art-chip">TRES</span></span>
+          <span class="mode-name">Pon los que dice</span>
+        </button>
       </div>
       <div class="mode-group group-games" data-folder="write" hidden>
         <button class="mode mode-trace" type="button" data-mode="trace" aria-label="Repasa las letras con el dedo">
@@ -718,7 +763,7 @@
   <script src="premios.js?v=45"></script>
   <script src="ingles.js?v=80"></script>
   <script src="dinero.js?v=76"></script>
-  <script src="app.js?v=97"></script>
+  <script src="app.js?v=98"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
