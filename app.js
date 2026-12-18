@@ -258,7 +258,8 @@
   CLIPS['mas'] = 'más';
   CLIPS['lcount'] = 'Lee la frase, cuenta, y escribe el número con el dedo.';
   CLIPS['no-entiendo'] = 'No lo entiendo. Escríbelo otra vez.';
-  CLIPS['paint'] = 'Lee la frase. Elige el color, y pinta el personaje.';
+  CLIPS['paint'] = 'Lee la frase. Toca el personaje, y luego su color.';
+  CLIPS['elige-personaje'] = 'Primero toca un personaje.';
   CLIPS['place'] = 'Lee la frase, y pon los personajes que dice. Luego toca listo.';
   CLIPS['pn-faltan'] = 'Faltan.';
   CLIPS['pn-sobran'] = 'Sobran.';
@@ -4202,7 +4203,13 @@
       b.innerHTML = k.art(PAINT_BLANK, b.pId);
       b.setAttribute('aria-label', k.id);
       b.style.animationDelay = (i * 80) + 'ms';
-      b.addEventListener('click', function () { paintTap(b); });
+      b.addEventListener('click', function () {   // 1) se elige el personaje
+        if (!pR || pR.busy) return;
+        unlockSound();
+        pR.sel = b;
+        Array.prototype.forEach.call(elPScene.children, function (x) { x.classList.toggle('sel', x === b); });
+        bounce(b, 'lit');
+      });
       elPScene.appendChild(b);
     });
     elPPal.innerHTML = '';
@@ -4213,25 +4220,21 @@
       b.pCol = c;
       b.setAttribute('aria-label', 'Pintura');
       b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + splatPath() + '" fill="' + c[1] + '" stroke="rgba(0,0,0,.2)" stroke-width="2"/></svg>';
-      b.addEventListener('click', function () {
-        if (!pR || pR.busy) return;
-        unlockSound();
-        pR.sel = c;
-        Array.prototype.forEach.call(elPPal.children, function (x) { x.classList.toggle('sel', x === b); });
-        bounce(b, 'lit');
-      });
+      b.addEventListener('click', function () { paintPot(c, b); });   // 2) y luego su color
       elPPal.appendChild(b);
     });
     if (pIntro) { pIntro = false; play([{ clip: 'paint', pitch: 1, rate: 1 }]); }
   }
-  function paintTap(b) {
+  function paintPot(c, pot) {
     var r = pR;
     if (!r || r.busy) return;
     unlockSound();
-    if (!r.sel) { bounce(elPPal, 'nope'); play([{ clip: 'elige-color', pitch: 1, rate: 1 }]); return; }
-    b.innerHTML = b.pKind.art(r.sel[1], b.pId);
+    bounce(pot, 'lit');
+    if (!r.sel) { bounce(elPScene, 'nope'); play([{ clip: 'elige-personaje', pitch: 1, rate: 1 }]); return; }
+    var b = r.sel;
+    b.innerHTML = b.pKind.art(c[1], b.pId);
     bounce(b, 'lit');
-    var ok = b.pKind === r.kind && r.sel === r.col;
+    var ok = b.pKind === r.kind && c === r.col;
     if (!ok) {
       r.misses++;
       r.busy = true;
@@ -4251,7 +4254,7 @@
     r.busy = true;
     record('count', 'pinta: ' + elPText.textContent, r.misses === 0);
     var prize = addPoint();
-    Array.prototype.forEach.call(elPScene.children, function (x) { x.classList.remove('hint'); if (x !== b) x.classList.add('dim'); });
+    Array.prototype.forEach.call(elPScene.children, function (x) { x.classList.remove('hint', 'sel'); if (x !== b) x.classList.add('dim'); });
     b.classList.add('yes');
     var done = false;
     function next() {
