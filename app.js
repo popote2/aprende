@@ -1552,7 +1552,7 @@
   var elTraceClear = document.getElementById('traceClear');
   var elPrevTrace = document.getElementById('prevTrace');
   // Dictado: nivel 1 copia (ve la palabra), 2 dictado de 2 sílabas, 3 dictado de 3 sílabas.
-  // En automático sube tras 4 palabras seguidas sin ayuda y baja tras 3 seguidas con ayuda.
+  // En automático sube tras 3 palabras seguidas sin ayuda y baja tras 3 seguidas con ayuda.
   var DICT_KEY = 'sumas.dictado';
   var dict = { lvl: 1, good: 0, bad: 0 };
   try {
@@ -1561,7 +1561,7 @@
   } catch (e) {}
   function saveDict() { try { localStorage.setItem(DICT_KEY, JSON.stringify(dict)); } catch (e) {} }
   function dictLevel() { return settings.dictLevel || dict.lvl; }
-  var DICT_NAMES = { 1: 'copia (ve la palabra escrita)', 2: 'dictado de palabras de 2 sílabas', 3: 'dictado de palabras de 3 sílabas' };
+  var DICT_NAMES = { 1: 'sílabas y palabras cortas', 2: 'dictado de palabras de 2 sílabas', 3: 'dictado de palabras de 3 sílabas' };
   var FREE_WAIT_MS = 1800;            // sin tocar este tiempo: se corrige la letra escrita a mano
 
   function traceLetters() {
@@ -1736,12 +1736,13 @@
   function writeItem() {
     var lvl = dictLevel(), list;
     if (lvl === 1) {
-      if (Math.random() < 0.35) {   // copia: a veces una sílaba suelta
-        var syls = BUILD_POOL.filter(function (x) { return canWrite(x) && x.charAt(0) !== 'H' && CLIPS['q-' + window.clipNorm(x)]; });
+      // nivel 1: se oye una sílaba suelta («ma») o una palabra corta («pato»); no se ve escrita
+      if (Math.random() < 0.5) {
+        var syls = BUILD_POOL.filter(function (x) { return x.length === 2 && dictSafe(x) && CLIPS['q-' + window.clipNorm(x)]; });
         var syl = pick(syls);
         if (syl && (!wItem || wItem.text !== syl)) return { text: syl, emoji: '', clip: 'q-' + window.clipNorm(syl), sils: [syl] };
       }
-      list = WRITE_WORDS.filter(function (w) { return w.nsyl === 2 && w.text.length >= 3 && w.text.length <= 4 && canWrite(w.text); });
+      list = WRITE_WORDS.filter(function (w) { return w.nsyl === 2 && w.text.length <= 4 && dictSafe(w.text); });
     } else if (lvl === 2) {
       list = WRITE_WORDS.filter(function (w) { return w.nsyl === 2 && w.text.length <= 5 && dictSafe(w.text); });
     } else {
@@ -1831,7 +1832,7 @@
     if (tmode === 'tword') {
       var it = writeItem();
       wItem = { text: it.text, emoji: it.emoji, clip: it.clip, sils: it.sils, pos: 0, fails: 0, hinted: false,
-                copy: dictLevel() === 1 };
+                copy: false };   // siempre se oye, nunca se ve escrita
       renderTarget();
       newLetter(wItem.text.charAt(0), true);
       var first = [{ clip: wItem.clip, pitch: 1, rate: 0.9 }];
@@ -1881,7 +1882,7 @@
     else if (tmode === 'tword') {
       record('write', wItem.text, wItem.fails === 0);
       if (!wItem.hinted) { dict.good++; dict.bad = 0; } else { dict.bad++; dict.good = 0; }
-      if (dict.good >= 4 && dict.lvl < 3) { dict.lvl++; dict.good = 0; }
+      if (dict.good >= 3 && dict.lvl < 3) { dict.lvl++; dict.good = 0; }
       if (dict.bad >= 3 && dict.lvl > 1) { dict.lvl--; dict.bad = 0; }
       saveDict();
       wItem.pos = wItem.text.length;
@@ -2582,11 +2583,11 @@
 
     // Dictado
     segmented(document.getElementById('pDict'),
-      [[0, 'Automático'], [1, 'Copia'], [2, '2 sílabas'], [3, '3 sílabas']], settings.dictLevel || 0,
+      [[0, 'Automático'], [1, 'Sílabas'], [2, '2 sílabas'], [3, '3 sílabas']], settings.dictLevel || 0,
       function (v) { settings.dictLevel = v; saveSettings(); });
     document.getElementById('pDictNote').textContent = settings.dictLevel
       ? 'Nivel fijo: ' + DICT_NAMES[settings.dictLevel] + '.'
-      : 'Ahora está en: ' + DICT_NAMES[dict.lvl] + '. Sube tras 4 palabras seguidas sin ayuda y baja si necesita ayuda 3 veces seguidas.';
+      : 'Ahora está en: ' + DICT_NAMES[dict.lvl] + '. Sube tras 3 palabras seguidas sin ayuda y baja si necesita ayuda 3 veces seguidas.';
 
     // Inglés
     segmented(document.getElementById('pEng'),
