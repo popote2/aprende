@@ -1750,3 +1750,46 @@ html, body {
   .np-tray { height: 17vh; }
   .placeg .x-ok { width: auto; height: 12vh; flex-direction: row; gap: .4em; font-size: min(6vh, 9vw); }
 }
+
+/* ---------- «La carta a los Reyes» ---------- */
+.mode-reyes { background: #b45309; box-shadow: 0 8px 0 #7c3a06; }
+.mode-reyes .art-chip { color: #7c3a06; }
+.reyesg { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.rg-letter { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .1em; padding: .4em 1em .5em;
+  background: repeating-linear-gradient(#fffdf3 0 1.6em, #e8e2cc 1.6em calc(1.6em + 1px)); border-radius: 6px 22px 6px 22px;
+  box-shadow: 0 6px 0 #d9cfa8, 0 10px 16px rgba(0, 0, 0, .12); transform: rotate(-1deg); max-width: 96vw; }
+.rg-letter.lit { animation: hopSmall .6s ease; }
+.rg-dear, .rg-sign { font-weight: 900; color: #8a7a55; font-size: min(3.2vh, 3.6vw); letter-spacing: .05em; }
+.rg-sign { align-self: flex-end; color: #c0392b; }
+.rg-text { background: none; box-shadow: none; padding: 0; font-size: min(8.5vh, calc(150vw / var(--len, 14))); justify-content: flex-start; }
+.rg-scene { position: relative; overflow: hidden; min-height: 0; border-radius: clamp(18px, 4vmin, 40px);
+  background: linear-gradient(#1e2a5a, #3b4d8f 55%, #e7c27a 55%, #d9a957); display: flex; align-items: flex-end; justify-content: center; padding: 6px; }
+.rg-kings { position: absolute; left: 4%; bottom: 8%; font-size: min(14vh, 10vw); line-height: 1; }
+.rg-sack { position: relative; width: min(60%, 70vh); height: 86%; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 2px;
+  padding: 12% 10% 6%; border-radius: 42% 42% 30% 30% / 30% 30% 20% 20%; background: #8b5a2b; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .18), 0 6px 0 #5c3a18; }
+.rg-sack.nope { animation: wiggle .4s ease; }
+.rg-sack.go { animation: sackGo 2.6s ease-in .4s forwards; }
+@keyframes sackGo { 15% { transform: translateY(-6%); } 100% { transform: translateX(120vw) translateY(-6%); } }
+.rg-in { border: 0; background: none; padding: 0; cursor: pointer; width: 18%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; animation: dotIn .25s ease; }
+.rg-in svg { height: 100%; }
+.rg-in .rg-emo { font-size: min(6vh, 4.6vw); line-height: 1; }
+.rg-in.nope { animation: wiggle .4s ease infinite; opacity: .6; }
+.rg-caravan { position: absolute; bottom: 4%; left: 100%; display: flex; gap: .1em; font-size: min(11vh, 8vw); line-height: 1; pointer-events: none; }
+.rg-sack.go ~ .rg-caravan { animation: caravan 3.4s linear forwards; }
+@keyframes caravan { to { transform: translateX(-160vw); } }
+.rg-tray { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); padding: 8px 10px; border-radius: clamp(18px, 4vmin, 40px);
+  background: #b5773d; box-shadow: 0 8px 0 #7a4a1e; }
+.rg-opt { border: 0; background: rgba(255, 255, 255, .3); border-radius: 18px; padding: 4%; cursor: pointer; min-height: 0; min-width: 0;
+  display: flex; align-items: center; justify-content: center; }
+.rg-opt .rg-emo { font-size: min(11vh, 6.5vw); line-height: 1; }
+.rg-opt svg { height: 90%; }
+.rg-opt:active { transform: scale(.94); }
+.rg-opt.lit { animation: hopSmall .3s ease; }
+.rg-opt.hint { animation: glow .9s ease infinite alternate; background: rgba(255, 230, 102, .7); }
+@media (orientation: portrait) {
+  .rg-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); height: 22vh; }
+  .rg-opt .rg-emo { font-size: min(7vh, 12vw); }
+  .rg-text { font-size: min(6vh, calc(140vw / var(--len, 14))); }
+  .rg-sack { width: 80%; }
+  .reyesg .x-ok { width: auto; height: 12vh; flex-direction: row; gap: .4em; font-size: min(6vh, 9vw); }
+}
