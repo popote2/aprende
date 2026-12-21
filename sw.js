@@ -4,9 +4,9 @@
 // Cambia CACHE si modificas la lista de archivos.
 importScripts('palabras.js', 'premios.js', 'ingles.js', 'dinero.js');   // palabras para leer y pegatinas
 
-var CACHE = 'sumas-v101';
+var CACHE = 'sumas-v102';
 // Grabaciones opcionales: se guardan si existen; si faltan no pasa nada
-var OPTIONAL = ['muy-bien', 'uy', 'quedan', 'son', 'premio', 'premio-oro', 'album-completo', 'album-nuevo', 'cucaracha', 'ennum', 'spell', 'readpic', 'memory', 'fish', 'sino', 'sorpresa-zapatero', 'sorpresa-palometa', 'elves', 'elfcol', 'lcount', 'no-entiendo', 'paint', 'place', 'pn-faltan', 'pn-sobran', 'elige-color', 'elige-personaje', 'reyes', 'quiero', 'mas', 'elf-faltan', 'elf-sobran', 'jojojo', 'sorpresa-elfo', 'sorpresa-noel', 'colores',
+var OPTIONAL = ['muy-bien', 'uy', 'quedan', 'son', 'premio', 'premio-oro', 'album-completo', 'album-nuevo', 'cucaracha', 'ennum', 'spell', 'readpic', 'memory', 'fish', 'sino', 'sorpresa-zapatero', 'sorpresa-palometa', 'elves', 'elfcol', 'lcount', 'no-entiendo', 'paint', 'place', 'pn-faltan', 'pn-sobran', 'elige-color', 'elige-personaje', 'reyes', 'quiero', 'arbol', 'arbol-lleno', 'ar-estrella-1', 'mas', 'elf-faltan', 'elf-sobran', 'jojojo', 'sorpresa-elfo', 'sorpresa-noel', 'colores',
   'w-rojo', 'w-azul', 'w-verde', 'w-amarillo', 'w-rosa', 'w-naranja', 'w-morado', 'w-marron', 'w-negro', 'w-blanco', 'w-gris'];
 ['elfo', 'sirena', 'unicornio'].forEach(function (k) {
   ['rojo', 'azul', 'verde', 'amarillo', 'rosa', 'morado'].forEach(function (c) { OPTIONAL.push('lc-' + k + '-' + c, 'pc-' + k + '-' + c); });
@@ -14,6 +14,9 @@ var OPTIONAL = ['muy-bien', 'uy', 'quedan', 'son', 'premio', 'premio-oro', 'albu
 ['oso', 'pelota', 'coche', 'tren', 'muneca', 'tambor', 'cometa', 'barco', 'libro', 'guitarra', 'patinete', 'robot',
  'globo-rojo', 'globo-azul', 'globo-verde', 'globo-amarillo', 'globo-rosa', 'globo-morado'].forEach(function (k) {
   for (var q = 1; q <= 3; q++) OPTIONAL.push('rg-' + k + '-' + q);
+});
+['bola-rojo', 'bola-azul', 'bola-amarillo', 'bola-rosa', 'bola-morado', 'campana', 'lazo', 'vela', 'regalo'].forEach(function (k) {
+  for (var q = 1; q <= 3; q++) OPTIONAL.push('ar-' + k + '-' + q);
 });
 for (var n = 0; n <= 10; n++) OPTIONAL.push('era-' + n, 'si-a-' + n, 'quito-' + n, 'pongo-' + n);
 self.PALABRAS.forEach(function (p) {

@@ -1793,3 +1793,44 @@ html, body {
   .rg-sack { width: 80%; }
   .reyesg .x-ok { width: auto; height: 12vh; flex-direction: row; gap: .4em; font-size: min(6vh, 9vw); }
 }
+
+/* ---------- «Decora el árbol» ---------- */
+.mode-arbol { background: #15803d; box-shadow: 0 8px 0 #0f5a2b; }
+.mode-arbol .art-chip { color: var(--red); }
+.arbolg { grid-template-rows: auto auto minmax(0, 1fr); }
+.ar-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--gap); min-height: 0; }
+.ar-tree { position: relative; height: 100%; aspect-ratio: 100 / 120; max-width: 55vw; margin: 0 auto; }
+.ar-tree.nope { animation: wiggle .4s ease; }
+.ar-tree-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ar-tree .tl { opacity: .55; }
+.ar-tree.shine .tl { animation: twinkle .5s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .3; } to { opacity: 1; filter: drop-shadow(0 0 2px #fff6c2); } }
+.ar-orn { position: absolute; width: 12%; aspect-ratio: 40 / 46; transform: translate(-50%, -50%); border: 0; background: none; padding: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; animation: dotIn .25s ease; }
+.ar-orn svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.ar-orn .ar-emo { font-size: min(5.5vh, 4.5vw); line-height: 1; }
+.ar-orn.top, .ar-orn.floor { width: 18%; }
+.ar-orn.top .ar-emo { font-size: min(9vh, 7vw); }
+.ar-orn.floor .ar-emo { font-size: min(8vh, 6vw); }
+.ar-orn:not(.fixed) { outline: 3px dashed rgba(255, 255, 255, .8); outline-offset: 2px; border-radius: 50%; }
+.ar-orn.nope { animation: wiggle .4s ease infinite; opacity: .6; }
+.ar-tree.shine .ar-orn.fixed { animation: hopSmall .6s ease; }
+.ar-side { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--gap); min-height: 0; }
+.ar-tray { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 8px 10px;
+  border-radius: clamp(18px, 4vmin, 40px); background: #b5773d; box-shadow: 0 8px 0 #7a4a1e; min-height: 0; }
+.ar-opt { border: 0; background: rgba(255, 255, 255, .3); border-radius: 18px; padding: 6%; cursor: pointer; min-height: 0; min-width: 0;
+  display: flex; align-items: center; justify-content: center; }
+.ar-opt svg { height: 85%; max-width: 100%; }
+.ar-opt .ar-emo { font-size: min(10vh, 6vw); line-height: 1; }
+.ar-opt:active { transform: scale(.94); }
+.ar-opt.lit { animation: hopSmall .3s ease; }
+.ar-opt.hint { animation: glow .9s ease infinite alternate; background: rgba(255, 230, 102, .7); }
+.arbolg .x-ok { width: auto; height: 22vh; flex-direction: row; gap: .4em; }
+@media (orientation: portrait) {
+  .ar-main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .ar-tree { max-width: 90vw; }
+  .ar-side { grid-template-rows: auto auto; }
+  .ar-tray { height: 22vh; }
+  .ar-opt .ar-emo { font-size: min(7vh, 11vw); }
+  .arbolg .x-ok { height: 11vh; font-size: min(6vh, 9vw); }
+}

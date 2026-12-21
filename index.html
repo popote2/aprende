@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=101">
+  <link rel="stylesheet" href="style.css?v=102">
 </head>
 <body>
   <main class="app" id="game">
@@ -183,6 +183,28 @@
       </div>
     </header>
     <section class="mem-grid" id="memGrid"></section>
+  </main>
+
+  <!-- «Decora el árbol» -->
+  <main class="app arbolg" id="arbol" hidden>
+    <header class="top">
+      <button class="home" id="home21" type="button" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-8.3l.9.8a1 1 0 0 0 1.3-1.5z"/></svg>
+      </button>
+      <div class="top-space"></div>
+      <div class="score" aria-label="Aciertos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z"/></svg>
+        <span id="score19">0</span>
+      </div>
+    </header>
+    <div class="l-top"><div class="l-text" id="aText"></div></div>
+    <section class="ar-main">
+      <div class="ar-tree" id="aTree"><svg class="ar-tree-art" viewBox="0 0 100 120" aria-hidden="true"><ellipse cx="50" cy="112" rx="46" ry="6" fill="rgba(0,0,0,.12)"/><rect x="43" y="92" width="14" height="16" rx="2" fill="#8b5a2b"/><path d="M50 6 L90 94 Q50 100 10 94 Z" fill="#1a7f3c"/><path d="M50 6 L80 62 Q50 68 20 62 Z" fill="#1f9d45"/><path d="M50 6 L70 38 Q50 43 30 38 Z" fill="#26b04f"/><path d="M50 6 L90 94 Q50 100 10 94 Z" fill="none" stroke="#14632f" stroke-width="1.5"/><path d="M44 22 Q52 30 58 30 M34 40 Q50 52 68 50 M26 58 Q50 72 76 70 M19 76 Q50 92 84 88" stroke="#fff6c2" stroke-width=".8" fill="none" opacity=".6"/><circle class="tl" cx="44.0" cy="20.0" r="1.6" fill="#ffd60a" style="animation-delay:0ms"/><circle class="tl" cx="46.8" cy="25.6" r="1.6" fill="#ff7eb6" style="animation-delay:130ms"/><circle class="tl" cx="49.6" cy="23.2" r="1.6" fill="#7dd3fc" style="animation-delay:260ms"/><circle class="tl" cx="52.4" cy="28.8" r="1.6" fill="#fca5a5" style="animation-delay:390ms"/><circle class="tl" cx="55.2" cy="26.4" r="1.6" fill="#fde68a" style="animation-delay:520ms"/><circle class="tl" cx="58.0" cy="32.0" r="1.6" fill="#ffd60a" style="animation-delay:650ms"/><circle class="tl" cx="34.0" cy="38.0" r="1.6" fill="#ff7eb6" style="animation-delay:780ms"/><circle class="tl" cx="40.8" cy="44.0" r="1.6" fill="#7dd3fc" style="animation-delay:910ms"/><circle class="tl" cx="47.6" cy="42.0" r="1.6" fill="#fca5a5" style="animation-delay:1040ms"/><circle class="tl" cx="54.4" cy="48.0" r="1.6" fill="#fde68a" style="animation-delay:1170ms"/><circle class="tl" cx="61.2" cy="46.0" r="1.6" fill="#ffd60a" style="animation-delay:1300ms"/><circle class="tl" cx="68.0" cy="52.0" r="1.6" fill="#ff7eb6" style="animation-delay:1430ms"/><circle class="tl" cx="26.0" cy="56.0" r="1.6" fill="#7dd3fc" style="animation-delay:1560ms"/><circle class="tl" cx="36.0" cy="62.4" r="1.6" fill="#fca5a5" style="animation-delay:1690ms"/><circle class="tl" cx="46.0" cy="60.8" r="1.6" fill="#fde68a" style="animation-delay:1820ms"/><circle class="tl" cx="56.0" cy="67.2" r="1.6" fill="#ffd60a" style="animation-delay:1950ms"/><circle class="tl" cx="66.0" cy="65.6" r="1.6" fill="#ff7eb6" style="animation-delay:2080ms"/><circle class="tl" cx="76.0" cy="72.0" r="1.6" fill="#7dd3fc" style="animation-delay:2210ms"/><circle class="tl" cx="19.0" cy="74.0" r="1.6" fill="#fca5a5" style="animation-delay:2340ms"/><circle class="tl" cx="32.0" cy="80.4" r="1.6" fill="#fde68a" style="animation-delay:2470ms"/><circle class="tl" cx="45.0" cy="78.8" r="1.6" fill="#ffd60a" style="animation-delay:2600ms"/><circle class="tl" cx="58.0" cy="85.2" r="1.6" fill="#ff7eb6" style="animation-delay:2730ms"/><circle class="tl" cx="71.0" cy="83.6" r="1.6" fill="#7dd3fc" style="animation-delay:2860ms"/><circle class="tl" cx="84.0" cy="90.0" r="1.6" fill="#fca5a5" style="animation-delay:2990ms"/></svg></div>
+      <div class="ar-side">
+        <div class="ar-tray" id="aTray"></div>
+        <button class="x-ok" id="aOk" type="button" aria-label="Listo"><span>✔</span><b>¡LISTO!</b></button>
+      </div>
+    </section>
   </main>
 
   <!-- «La carta a los Reyes» -->
@@ -622,6 +644,7 @@
           <button class="p-btn" type="button" data-reset="stars">Borrar estrellas y premios</button>
           <button class="p-btn" type="button" data-reset="level">Volver a empezar el nivel de sílabas (M, P y L)</button>
           <button class="p-btn" type="button" data-reset="dict">Volver a empezar el dictado (sílabas)</button>
+          <button class="p-btn" type="button" data-reset="arbol">Volver a empezar «Decora el árbol» (nivel 1)</button>
           <button class="p-btn" type="button" data-reset="reyes">Volver a empezar la carta a los Reyes (nivel 1)</button>
           <button class="p-btn" type="button" data-reset="elfcol">Volver a empezar los elfos de colores (3 elfos)</button>
           <button class="p-btn" type="button" data-reset="eng">Volver a empezar el inglés (colores)</button>
@@ -788,6 +811,10 @@
           <span class="mode-art"><span class="art-emoji">👑</span><span class="art-chip">QUIERO</span></span>
           <span class="mode-name">Carta a los Reyes</span>
         </button>
+        <button class="mode mode-arbol" type="button" data-mode="arbol" aria-label="Decora el árbol">
+          <span class="mode-art"><span class="art-emoji">🎄</span><span class="art-chip">3 BOLAS</span></span>
+          <span class="mode-name">Decora el árbol</span>
+        </button>
       </div>
     </div>
   </div>
@@ -796,7 +823,7 @@
   <script src="premios.js?v=45"></script>
   <script src="ingles.js?v=80"></script>
   <script src="dinero.js?v=76"></script>
-  <script src="app.js?v=101"></script>
+  <script src="app.js?v=102"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

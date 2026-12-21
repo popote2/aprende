@@ -103,7 +103,8 @@
   var elScore16 = document.getElementById('score16');
   var elScore17 = document.getElementById('score17');
   var elScore18 = document.getElementById('score18');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = score;
+  var elScore19 = document.getElementById('score19');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -193,7 +194,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18, elScore19].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -267,6 +268,8 @@
   CLIPS['elige-color'] = 'Primero elige un color.';
   CLIPS['reyes'] = 'Lee la carta de los Reyes, y mete en el saco los regalos que pide. Luego toca listo.';
   CLIPS['quiero'] = 'Quiero';
+  CLIPS['arbol'] = 'Lee la frase, y decora el árbol. Luego toca listo.';
+  CLIPS['arbol-lleno'] = '¡Qué árbol tan bonito!';
   CLIPS['elfcol'] = 'Lee el color y toca el elfo de ese color.';
   CLIPS['elf-faltan'] = 'Faltan regalos.';
   CLIPS['elf-sobran'] = 'Sobran regalos.';
@@ -738,8 +741,10 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = true;
-      if (mode === 'reyes') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = elArbol.hidden = true;
+      if (mode === 'arbol') {
+        startArbol();
+      } else if (mode === 'reyes') {
         startReyes();
       } else if (mode === 'paint') {
         startPaint();
@@ -815,6 +820,7 @@
     stopPaint();
     stopPlace();
     stopReyes();
+    stopArbol();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -2410,7 +2416,8 @@
                     ['colors', '🎨 Colores', 'lleva cada color a su nombre', 'Colores'],
                     ['elves', '🧝 Taller de los elfos', 'mete en el saco los regalos de la suma', 'Navidad'],
                     ['elfcol', '🧝 Elfos de colores', 'lee el color y toca el elfo de ese color', 'Navidad'],
-                    ['reyes', '👑 La carta a los Reyes', 'lee la carta y mete en el saco los regalos que pide', 'Navidad']];
+                    ['reyes', '👑 La carta a los Reyes', 'lee la carta y mete en el saco los regalos que pide', 'Navidad'],
+                    ['arbol', '🎄 Decora el árbol', 'lee «tres bolas rojas» y ponlas en el árbol', 'Navidad']];
   var ALL_LETTERS = [];
   SILABAS.forEach(function (x) {
     var c = window.letrasDe(x[0])[0];
@@ -2744,11 +2751,14 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
         saveBody();
+      } else if (what === 'arbol') {
+        arLvl = { n: 1, streak: 0, bad: 0 };
+        saveArLvl();
       } else if (what === 'reyes') {
         rgLvl = { n: 1, streak: 0, bad: 0 };
         saveRgLvl();
@@ -4550,6 +4560,190 @@
   }
   elROk.addEventListener('click', reyesOk);
   document.getElementById('home20').addEventListener('click', goHome);
+
+  // ---------- «Decora el árbol»: lee «TRES BOLAS ROJAS» y ponlas en el árbol ----------
+  var AR_ITEMS = [];
+  LC_COLORS.filter(function (c) { return c[0] !== 'VERDE'; }).forEach(function (c) {   // verde no se vería en el árbol
+    AR_ITEMS.push({ id: 'bola-' + window.clipNorm(c[0]), bola: c[1], where: 'tree', m: false, sg: ['BO', 'LA'], pl: ['BO', 'LAS'], colSg: COL_SING[c[0]][1], colPl: c[3] });
+  });
+  AR_ITEMS.push({ id: 'campana', emoji: '🔔', where: 'tree', m: false, sg: ['CAM', 'PA', 'NA'], pl: ['CAM', 'PA', 'NAS'] },
+                { id: 'lazo', emoji: '🎀', where: 'tree', m: true, sg: ['LA', 'ZO'], pl: ['LA', 'ZOS'] },
+                { id: 'vela', emoji: '🕯️', where: 'tree', m: false, sg: ['VE', 'LA'], pl: ['VE', 'LAS'] },
+                { id: 'regalo', emoji: '🎁', where: 'floor', m: true, sg: ['RE', 'GA', 'LO'], pl: ['RE', 'GA', 'LOS'], extra: ['A', 'BA', 'JO'] },
+                { id: 'estrella', emoji: '⭐', where: 'top', m: false, sg: ['ES', 'TRE', 'LLA'], pl: ['ES', 'TRE', 'LLAS'], extra: ['A', 'RRI', 'BA'] });
+  AR_ITEMS.forEach(function (it) {
+    for (var q = 1; q <= (it.where === 'top' ? 1 : 3); q++) {
+      var noun = it.bola ? (q === 1 ? 'bola ' + it.colSg.join('') : 'bolas ' + it.colPl.join('')) : (q === 1 ? it.sg : it.pl).join('');
+      CLIPS['ar-' + it.id + '-' + q] = (q === 1 ? (it.m ? 'un ' : 'una ') : RG_NUMS[q - 1] + ' ') + noun.toLowerCase() + (it.extra ? ' ' + it.extra.join('').toLowerCase() : '');
+    }
+  });
+  // sitios del árbol (x, y en un cuadro de 100 x 120)
+  var AR_SPOTS = { top: [[50, 6]], floor: [[16, 106], [30, 109], [70, 109], [84, 106]],
+    tree: [[45, 27], [56, 29], [37, 44], [50, 46], [63, 43], [30, 60], [43, 62], [57, 61], [70, 59], [24, 77], [37, 80], [50, 82], [63, 80], [76, 77], [19, 90], [81, 90]] };
+  function arArt(it) {
+    if (it.bola) return '<svg viewBox="0 0 40 46" aria-hidden="true"><rect x="16" y="0" width="8" height="7" rx="1.5" fill="#c9a227"/>' +
+      '<circle cx="20" cy="26" r="18" fill="' + it.bola + '" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><ellipse cx="13" cy="19" rx="4" ry="6" fill="#fff" opacity=".5"/></svg>';
+    return '<span class="ar-emo">' + it.emoji + '</span>';
+  }
+  var elArbol = document.getElementById('arbol');
+  var elAText = document.getElementById('aText');
+  var elATree = document.getElementById('aTree');
+  var elATray = document.getElementById('aTray');
+  var elAOk = document.getElementById('aOk');
+  var AR_KEY = 'sumas.arbol', AR_MAX_LVL = 3, AR_UP = 4;
+  var arLvl = { n: 1, streak: 0, bad: 0 };
+  try { var arSaved = JSON.parse(localStorage.getItem(AR_KEY)); if (arSaved && arSaved.n) arLvl = arSaved; } catch (e) {}
+  function saveArLvl() { try { localStorage.setItem(AR_KEY, JSON.stringify(arLvl)); } catch (e) {} }
+  var arR = null, arTimers = [], arIntro = false, arLast = '', arUsed = { top: {}, floor: {}, tree: {} };
+  function stopArbol() { arTimers.forEach(clearTimeout); arTimers = []; arR = null; elArbol.hidden = true; }
+  function arClearTree() {
+    Array.prototype.slice.call(elATree.querySelectorAll('.ar-orn')).forEach(function (o) { o.remove(); });
+    arUsed = { top: {}, floor: {}, tree: {} };
+  }
+  function startArbol() { elArbol.hidden = false; arIntro = true; arClearTree(); arbolRound(); }
+  function arFree(where) { return AR_SPOTS[where].filter(function (sp, i) { return !arUsed[where][i]; }).length; }
+  function arbolRound() {
+    arTimers.forEach(clearTimeout); arTimers = [];
+    elATree.classList.remove('shine');
+    if (arFree('tree') < 4) {   // árbol lleno: se celebra y se empieza otro
+      elATree.classList.add('shine');
+      play([{ clip: 'arbol-lleno', pitch: 1.05, rate: 1 }]);
+      arTimers.push(setTimeout(function () { if (elArbol.hidden) return; arClearTree(); arbolRound(); }, 3200));
+      arR = null;
+      return;
+    }
+    var lvl = Math.max(1, Math.min(AR_MAX_LVL, arLvl.n)), want, key, tries = 0;
+    do {
+      want = [];
+      var pool = AR_ITEMS.filter(function (it) {
+        if (it.where === 'top') return arFree('top') > 0;
+        if (it.where === 'floor') return arFree('floor') >= 1;
+        return lvl > 1 || !it.bola || it.id === 'bola-rojo' || Math.random() < 0.5;
+      });
+      var nReq = lvl === 3 ? 2 : 1, its = shuffle(pool);
+      for (var k = 0; k < nReq && k < its.length; k++) {
+        var it = its[k];
+        var maxN = it.where === 'top' ? 1 : it.where === 'floor' ? Math.min(3, arFree('floor')) : (lvl === 1 ? 2 : 3);
+        want.push({ it: it, n: 1 + randInt(maxN) });
+      }
+      var needTree = want.reduce(function (a, w) { return a + (w.it.where === 'tree' ? w.n : 0); }, 0);
+      key = want.map(function (w) { return w.it.id + w.n; }).join('+');
+      tries++;
+    } while ((key === arLast || needTree > arFree('tree')) && tries < 30);
+    arLast = key;
+    arR = { want: want, misses: 0, busy: false };
+    var words = [];
+    want.forEach(function (w, i) {
+      if (i) words.push([['Y'], '']);
+      words.push([w.n === 1 ? (w.it.m ? ['UN'] : ['U', 'NA']) : w.n === 2 ? ['DOS'] : ['TRES'], 'l-num']);
+      words.push([w.n === 1 ? w.it.sg : w.it.pl, '']);
+      if (w.it.bola) words.push([w.n === 1 ? w.it.colSg : w.it.colPl, 'l-col']);
+      if (w.it.extra) words.push([w.it.extra, 'l-col']);
+    });
+    phraseInto(elAText, words.map(function (x) { return x[0]; }), words.map(function (x) { return x[1]; }));
+    // la caja de adornos: los que pide y otros parecidos
+    var tray = want.map(function (w) { return w.it; });
+    var others = shuffle(AR_ITEMS.filter(function (x) { return tray.indexOf(x) < 0 && (x.where !== 'top' || arFree('top')); }));
+    if (tray.some(function (x) { return x.bola; })) others.sort(function (a, b) { return (b.bola ? 1 : 0) - (a.bola ? 1 : 0); });
+    others.slice(0, 6 - tray.length).forEach(function (x) { tray.push(x); });
+    elATray.innerHTML = '';
+    shuffle(tray).forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ar-opt';
+      b.arIt = it;
+      b.innerHTML = arArt(it);
+      b.setAttribute('aria-label', 'Adorno');
+      b.addEventListener('click', function () { arbolAdd(it); bounce(b, 'lit'); });
+      elATray.appendChild(b);
+    });
+    if (arIntro) { arIntro = false; play([{ clip: 'arbol', pitch: 1, rate: 1 }]); }
+  }
+  function arbolAdd(it) {
+    var r = arR;
+    if (!r || r.busy) return;
+    unlockSound();
+    var spots = AR_SPOTS[it.where], free = [];
+    spots.forEach(function (sp, i) { if (!arUsed[it.where][i]) free.push(i); });
+    if (!free.length) { bounce(elATree, 'nope'); return; }
+    var i = it.where === 'tree' ? pick(free) : free[0];
+    arUsed[it.where][i] = true;
+    var o = document.createElement('button');
+    o.type = 'button';
+    o.className = 'ar-orn ' + it.where;
+    o.arIt = it;
+    o.style.left = spots[i][0] + '%';
+    o.style.top = (spots[i][1] / 120 * 100) + '%';
+    o.innerHTML = arArt(it);
+    o.setAttribute('aria-label', 'Quitar');
+    o.addEventListener('click', function () {   // tocar uno nuevo lo quita
+      if (!arR || arR.busy || o.classList.contains('fixed')) return;
+      arUsed[it.where][i] = false;
+      o.remove();
+    });
+    o.arFreeSpot = function () { arUsed[it.where][i] = false; };
+    elATree.appendChild(o);
+  }
+  function arbolOk() {
+    var r = arR;
+    if (!r || r.busy) return;
+    unlockSound();
+    var mine = Array.prototype.slice.call(elATree.querySelectorAll('.ar-orn:not(.fixed)'));
+    if (!mine.length) { bounce(elAText, 'lit'); return; }
+    var wanted = r.want.map(function (w) { return w.it; });
+    var bad = mine.filter(function (c) { return wanted.indexOf(c.arIt) < 0; });
+    var short = false, over = false;
+    r.want.forEach(function (w) {
+      var k = mine.filter(function (c) { return c.arIt === w.it; }).length;
+      if (k < w.n) short = true;
+      if (k > w.n) over = true;
+    });
+    if (bad.length || short || over) {
+      r.misses++;
+      var list = [{ clip: 'uy', pitch: 1.1, rate: 1 }];
+      if (bad.length) {
+        r.busy = true;
+        bad.forEach(function (c) { c.classList.add('nope'); });
+        arTimers.push(setTimeout(function () { if (r !== arR) return; bad.forEach(function (c) { c.arFreeSpot(); c.remove(); }); r.busy = false; }, 800));
+      } else {
+        list.push({ clip: short && !over ? 'pn-faltan' : 'pn-sobran', pitch: 1, rate: 1 });
+        bounce(elATree, 'nope');
+      }
+      if (r.misses >= 2) {
+        Array.prototype.forEach.call(elATray.children, function (b) { if (wanted.indexOf(b.arIt) >= 0) b.classList.add('hint'); });
+        list = list.concat(arbolRead());
+      }
+      play(list);
+      return;
+    }
+    r.busy = true;
+    record('count', 'árbol: ' + elAText.textContent, r.misses === 0);
+    if (r.misses === 0) { arLvl.bad = 0; if (++arLvl.streak >= AR_UP && arLvl.n < AR_MAX_LVL) { arLvl.n++; arLvl.streak = 0; } }
+    else { arLvl.streak = 0; if (++arLvl.bad >= 2 && arLvl.n > 1) { arLvl.n--; arLvl.bad = 0; } }
+    saveArLvl();
+    var prize = addPoint();
+    mine.forEach(function (c) { c.classList.add('fixed'); });   // se quedan puestos para siempre (hasta que se llena)
+    elATree.classList.add('shine');                              // y el árbol se enciende
+    var done = false;
+    function next() {
+      if (done || r !== arR) return;
+      done = true;
+      if (prize) showReward(prize, function () { if (!elArbol.hidden) arbolRound(); });
+      else arbolRound();
+    }
+    play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }].concat(arbolRead()), function () { arTimers.push(setTimeout(next, 1500)); });
+    arTimers.push(setTimeout(next, 12000));
+  }
+  function arbolRead() {
+    var list = [];
+    arR.want.forEach(function (w, i) {
+      if (i) list.push({ clip: 'y', pitch: 1, rate: 0.95 });
+      list.push({ clip: 'ar-' + w.it.id + '-' + w.n, pitch: 1, rate: 0.95, onStart: function () { bounce(elAText, 'lit'); } });
+    });
+    return list;
+  }
+  elAOk.addEventListener('click', arbolOk);
+  document.getElementById('home21').addEventListener('click', goHome);
 
   function splatPath() {             // mancha de pintura: un círculo con bultos al azar
     var n = 11, pts = [];
