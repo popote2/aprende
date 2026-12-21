@@ -104,7 +104,8 @@
   var elScore17 = document.getElementById('score17');
   var elScore18 = document.getElementById('score18');
   var elScore19 = document.getElementById('score19');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = score;
+  var elScore20 = document.getElementById('score20');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -194,7 +195,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18, elScore19].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18, elScore19, elScore20].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -270,6 +271,7 @@
   CLIPS['quiero'] = 'Quiero';
   CLIPS['arbol'] = 'Lee la frase, y decora el árbol. Luego toca listo.';
   CLIPS['arbol-lleno'] = '¡Qué árbol tan bonito!';
+  CLIPS['donde'] = 'Lee dónde está el elfo, y toca ese sitio.';
   CLIPS['elfcol'] = 'Lee el color y toca el elfo de ese color.';
   CLIPS['elf-faltan'] = 'Faltan regalos.';
   CLIPS['elf-sobran'] = 'Sobran regalos.';
@@ -741,8 +743,10 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = elArbol.hidden = true;
-      if (mode === 'arbol') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = elArbol.hidden = elDonde.hidden = true;
+      if (mode === 'donde') {
+        startDonde();
+      } else if (mode === 'arbol') {
         startArbol();
       } else if (mode === 'reyes') {
         startReyes();
@@ -821,6 +825,7 @@
     stopPlace();
     stopReyes();
     stopArbol();
+    stopDonde();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -2417,7 +2422,8 @@
                     ['elves', '🧝 Taller de los elfos', 'mete en el saco los regalos de la suma', 'Navidad'],
                     ['elfcol', '🧝 Elfos de colores', 'lee el color y toca el elfo de ese color', 'Navidad'],
                     ['reyes', '👑 La carta a los Reyes', 'lee la carta y mete en el saco los regalos que pide', 'Navidad'],
-                    ['arbol', '🎄 Decora el árbol', 'lee «tres bolas rojas» y ponlas en el árbol', 'Navidad']];
+                    ['arbol', '🎄 Decora el árbol', 'lee «tres bolas rojas» y ponlas en el árbol', 'Navidad'],
+                    ['donde', '🧝 ¿Dónde está el elfo?', 'lee «el elfo está debajo de la mesa» y toca el sitio', 'Navidad']];
   var ALL_LETTERS = [];
   SILABAS.forEach(function (x) {
     var c = window.letrasDe(x[0])[0];
@@ -2751,11 +2757,14 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
         saveBody();
+      } else if (what === 'donde') {
+        dnLvl = { n: 1, streak: 0, bad: 0 };
+        saveDnLvl();
       } else if (what === 'arbol') {
         arLvl = { n: 1, streak: 0, bad: 0 };
         saveArLvl();
@@ -4744,6 +4753,109 @@
   }
   elAOk.addEventListener('click', arbolOk);
   document.getElementById('home21').addEventListener('click', goHome);
+
+  // ---------- «¿Dónde está el elfo?»: lee «EL ELFO ESTÁ DEBAJO DE LA MESA» y toca ese sitio ----------
+  var DN_POS = { encima: [['EN', 'CI', 'MA']], debajo: [['DE', 'BA', 'JO']], dentro: [['DEN', 'TRO']], lado: [['AL'], ['LA', 'DO']] };
+  var DN_OBJ = { arbol: [['ÁR', 'BOL'], true], chimenea: [['CHI', 'ME', 'NE', 'A'], false], caja: [['CA', 'JA'], false],
+                 mesa: [['ME', 'SA'], false], sofa: [['SO', 'FÁ'], true] };
+  // sitio: [objeto, posición, x, y (los pies del elfo, en un salón de 200 x 90), nivel]
+  var DN_SPOTS = [['arbol', 'encima', 24, 17, 1], ['chimenea', 'encima', 76, 31, 1], ['mesa', 'encima', 142, 46, 1], ['sofa', 'encima', 180, 50, 1],
+                  ['arbol', 'debajo', 24, 74, 2], ['mesa', 'debajo', 142, 66, 2],
+                  ['chimenea', 'dentro', 76, 64, 3], ['caja', 'dentro', 110, 61, 3], ['arbol', 'lado', 48, 67, 3], ['caja', 'lado', 95, 70, 3]]
+    .map(function (x) { return { obj: x[0], pos: x[1], x: x[2], y: x[3], lvl: x[4], clip: 'dn-' + x[0] + '-' + x[1] }; });
+  DN_SPOTS.forEach(function (sp) {
+    CLIPS[sp.clip] = 'El elfo está ' + (sp.pos === 'lado' ? 'al lado' : sp.pos) + ' ' + (DN_OBJ[sp.obj][1] ? 'del ' : 'de la ') +
+      DN_OBJ[sp.obj][0].join('').toLowerCase() + '.';
+  });
+  var elDonde = document.getElementById('donde');
+  var elDText = document.getElementById('dText');
+  var elDRoom = document.getElementById('dRoom');
+  var elDElf = document.getElementById('dElf');
+  var elDSpots = document.getElementById('dSpots');
+  elDElf.innerHTML = ELF_SVG.replace(/elfSt/g, 'elfStD');
+  var DN_KEY = 'sumas.donde', DN_MAX_LVL = 3, DN_UP = 4;
+  var dnLvl = { n: 1, streak: 0, bad: 0 };
+  try { var dnSaved = JSON.parse(localStorage.getItem(DN_KEY)); if (dnSaved && dnSaved.n) dnLvl = dnSaved; } catch (e) {}
+  function saveDnLvl() { try { localStorage.setItem(DN_KEY, JSON.stringify(dnLvl)); } catch (e) {} }
+  var dnR = null, dnTimers = [], dnIntro = false, dnLast = null, dnAt = null;
+  function stopDonde() { dnTimers.forEach(clearTimeout); dnTimers = []; dnR = null; elDonde.hidden = true; }
+  function startDonde() { elDonde.hidden = false; dnIntro = true; dnAt = null; dondeRound(); }
+  function dnMoveElf(sp) {   // el elfo salta a ese sitio (x, y son los pies)
+    dnAt = sp;
+    var h = 16;
+    elDElf.style.left = (sp.x / 200 * 100) + '%';
+    elDElf.style.top = ((sp.y - h) / 90 * 100) + '%';
+    elDElf.classList.toggle('inside', sp.pos === 'dentro');
+    bounce(elDElf, 'jump');
+  }
+  function dondeRound() {
+    dnTimers.forEach(clearTimeout); dnTimers = [];
+    var lvl = Math.max(1, Math.min(DN_MAX_LVL, dnLvl.n));
+    var avail = DN_SPOTS.filter(function (sp) { return sp.lvl <= lvl; });
+    // en los niveles 2 y 3, la mitad de las veces sale uno de los sitios nuevos
+    var fresh = avail.filter(function (sp) { return sp.lvl === lvl; });
+    var target;
+    do { target = lvl > 1 && Math.random() < 0.5 ? pick(fresh) : pick(avail); } while ((target === dnLast || target === dnAt) && avail.length > 2);
+    dnLast = target;
+    dnR = { target: target, misses: 0, busy: false };
+    var o = DN_OBJ[target.obj];
+    var words = [[['EL'], ''], [['EL', 'FO'], ''], [['ES', 'TÁ'], '']];
+    DN_POS[target.pos].forEach(function (w) { words.push([w, 'l-num']); });
+    if (o[1]) words.push([['DEL'], '']); else { words.push([['DE'], '']); words.push([['LA'], '']); }
+    words.push([o[0], 'l-col']);
+    phraseInto(elDText, words.map(function (x) { return x[0]; }), words.map(function (x) { return x[1]; }));
+    // el elfo empieza en otro sitio, y se ven todos los sitios posibles
+    if (!dnAt || dnAt === target) dnMoveElf(pick(avail.filter(function (sp) { return sp !== target; })));
+    elDSpots.innerHTML = '';
+    avail.forEach(function (sp) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dn-spot';
+      b.dnSp = sp;
+      b.style.left = (sp.x / 200 * 100) + '%';
+      b.style.top = ((sp.y - 7) / 90 * 100) + '%';
+      b.setAttribute('aria-label', sp.pos + ' ' + sp.obj);
+      b.addEventListener('click', function () { dondeTap(b); });
+      elDSpots.appendChild(b);
+    });
+    if (dnIntro) { dnIntro = false; play([{ clip: 'donde', pitch: 1, rate: 1 }]); }
+  }
+  function dondeTap(b) {
+    var r = dnR;
+    if (!r || r.busy) return;
+    unlockSound();
+    dnMoveElf(b.dnSp);
+    if (b.dnSp !== r.target) {
+      r.misses++;
+      b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+      var list = [{ clip: 'uy', pitch: 1.1, rate: 1 }];
+      if (r.misses >= 2) {        // ayuda: brilla el sitio bueno y se lee la frase
+        Array.prototype.forEach.call(elDSpots.children, function (x) { if (x.dnSp === r.target) x.classList.add('hint'); });
+        list.push({ clip: r.target.clip, pitch: 1, rate: 0.95 });
+      }
+      play(list);
+      return;
+    }
+    r.busy = true;
+    record('count', 'dónde: ' + elDText.textContent, r.misses === 0);
+    if (r.misses === 0) { dnLvl.bad = 0; if (++dnLvl.streak >= DN_UP && dnLvl.n < DN_MAX_LVL) { dnLvl.n++; dnLvl.streak = 0; } }
+    else { dnLvl.streak = 0; if (++dnLvl.bad >= 2 && dnLvl.n > 1) { dnLvl.n--; dnLvl.bad = 0; } }
+    saveDnLvl();
+    var prize = addPoint();
+    b.classList.remove('hint'); b.classList.add('yes');
+    elDElf.classList.add('happy');
+    var done = false;
+    function next() {
+      if (done || r !== dnR) return;
+      done = true;
+      elDElf.classList.remove('happy');
+      if (prize) showReward(prize, function () { if (!elDonde.hidden) dondeRound(); });
+      else dondeRound();
+    }
+    play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }, { clip: r.target.clip, pitch: 1, rate: 0.95 }], function () { dnTimers.push(setTimeout(next, 900)); });
+    dnTimers.push(setTimeout(next, 9000));
+  }
+  document.getElementById('home22').addEventListener('click', goHome);
 
   function splatPath() {             // mancha de pintura: un círculo con bultos al azar
     var n = 11, pts = [];

@@ -4,9 +4,9 @@
 // Cambia CACHE si modificas la lista de archivos.
 importScripts('palabras.js', 'premios.js', 'ingles.js', 'dinero.js');   // palabras para leer y pegatinas
 
-var CACHE = 'sumas-v103';
+var CACHE = 'sumas-v104';
 // Grabaciones opcionales: se guardan si existen; si faltan no pasa nada
-var OPTIONAL = ['muy-bien', 'uy', 'quedan', 'son', 'premio', 'premio-oro', 'album-completo', 'album-nuevo', 'cucaracha', 'ennum', 'spell', 'readpic', 'memory', 'fish', 'sino', 'sorpresa-zapatero', 'sorpresa-palometa', 'elves', 'elfcol', 'lcount', 'no-entiendo', 'paint', 'place', 'pn-faltan', 'pn-sobran', 'elige-color', 'elige-personaje', 'reyes', 'quiero', 'arbol', 'arbol-lleno', 'ar-estrella-1', 'mas', 'elf-faltan', 'elf-sobran', 'jojojo', 'sorpresa-elfo', 'sorpresa-noel', 'colores',
+var OPTIONAL = ['muy-bien', 'uy', 'quedan', 'son', 'premio', 'premio-oro', 'album-completo', 'album-nuevo', 'cucaracha', 'ennum', 'spell', 'readpic', 'memory', 'fish', 'sino', 'sorpresa-zapatero', 'sorpresa-palometa', 'elves', 'elfcol', 'lcount', 'no-entiendo', 'paint', 'place', 'pn-faltan', 'pn-sobran', 'elige-color', 'elige-personaje', 'reyes', 'quiero', 'arbol', 'arbol-lleno', 'donde', 'dn-arbol-encima', 'dn-arbol-debajo', 'dn-arbol-lado', 'dn-chimenea-encima', 'dn-chimenea-dentro', 'dn-caja-dentro', 'dn-caja-lado', 'dn-mesa-encima', 'dn-mesa-debajo', 'dn-sofa-encima', 'ar-estrella-1', 'mas', 'elf-faltan', 'elf-sobran', 'jojojo', 'sorpresa-elfo', 'sorpresa-noel', 'colores',
   'w-rojo', 'w-azul', 'w-verde', 'w-amarillo', 'w-rosa', 'w-naranja', 'w-morado', 'w-marron', 'w-negro', 'w-blanco', 'w-gris'];
 ['elfo', 'sirena', 'unicornio'].forEach(function (k) {
   ['rojo', 'azul', 'verde', 'amarillo', 'rosa', 'morado'].forEach(function (c) { OPTIONAL.push('lc-' + k + '-' + c, 'pc-' + k + '-' + c); });
