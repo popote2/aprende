@@ -57,6 +57,26 @@ self.ALBUMES = [
     ['🐻', 'oso'], ['🐘', 'elefante'], ['🦘', 'canguro'], ['🦔', 'erizo'], ['🐿️', 'ardilla'],
     ['🦋', 'mariposa'], ['🐝', 'abeja'], ['🐞', 'mariquita'], ['🐌', 'caracol'], ['🐓', 'gallo'],
     ['🐷', 'cerdo'], ['🐑', 'oveja'], ['🐐', 'cabra'], ['🐹', 'hámster'], ['🦥', 'perezoso']
+  ]],
+  ['Navidad', '🎄', [
+    ['premios/arbol-decorado.svg', 'árbol de Navidad'], ['🎅', 'Papá Noel'], ['🤶', 'Mamá Noel'], ['premios/elfo-navidad.svg', 'elfo de Navidad'],
+    ['🦌', 'reno'], ['premios/trineo.svg', 'trineo de Papá Noel'], ['⛄', 'muñeco de nieve'], ['premios/bola-navidad.svg', 'bola de Navidad'],
+    ['🔔', 'campana'], ['🌟', 'estrella de Navidad'], ['🕯️', 'vela'], ['🧦', 'calcetín'], ['❄️', 'copo de nieve'], ['🧤', 'guantes'],
+    ['🧣', 'bufanda'], ['🍬', 'caramelo'], ['🐫', 'camello'], ['🎀', 'lazo'], ['🍪', 'galleta de Navidad'], ['👑', 'rey mago']
+  ]],
+  ['Sirenas', '🧜‍♀️', [
+    ['premios/sirena-rosa.svg', 'sirena rosa'], ['premios/sirena-azul.svg', 'sirena azul'], ['premios/sirena-morada.svg', 'sirena morada'],
+    ['premios/estrella-de-mar.svg', 'estrella de mar'], ['premios/sirena-verde.svg', 'sirena verde'], ['🦪', 'ostra con perla'],
+    ['premios/sirena-amarilla.svg', 'sirena amarilla'], ['🪸', 'coral'], ['premios/sirena-pelirroja.svg', 'sirena pelirroja'],
+    ['🫧', 'burbujas'], ['🌊', 'ola'], ['🔱', 'tridente'], ['🏝️', 'isla'], ['premios/sirena-princesa.svg', 'sirena princesa'],
+    ['premios/sirena-arcoiris.svg', 'sirena arcoíris']
+  ]],
+  ['Unicornios', '🦄', [
+    ['premios/unicornio-rosa.svg', 'unicornio rosa'], ['premios/unicornio-blanco.svg', 'unicornio blanco'], ['☁️', 'nube'],
+    ['premios/unicornio-morado.svg', 'unicornio morado'], ['🌸', 'flor'], ['premios/unicornio-azul.svg', 'unicornio azul'], ['💖', 'corazón'],
+    ['premios/unicornio-amarillo.svg', 'unicornio amarillo'], ['🎠', 'tiovivo'], ['✨', 'brillos'], ['🌷', 'tulipán'], ['🍰', 'pastel'],
+    ['premios/unicornio-arcoiris.svg', 'unicornio arcoíris'], ['premios/unicornio-con-alas.svg', 'unicornio con alas'],
+    ['premios/unicornio-magico.svg', 'unicornio mágico']
   ]]
 ];
 

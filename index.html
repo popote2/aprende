@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=102">
+  <link rel="stylesheet" href="style.css?v=103">
 </head>
 <body>
   <main class="app" id="game">
@@ -671,9 +671,13 @@
           <span class="mode-art"><span class="art-math">1<i>+</i>2</span></span>
           <span class="mode-name">Números</span>
         </button>
-        <button class="mode folder folder-read" type="button" data-folder="read" aria-label="Leer">
+        <button class="mode folder folder-read" type="button" data-folder="read" aria-label="Leer palabras">
           <span class="mode-art"><span class="art-emoji">📖</span><span class="art-chip">CA·SA</span></span>
-          <span class="mode-name">Leer</span>
+          <span class="mode-name">Leer palabras</span>
+        </button>
+        <button class="mode folder folder-read2" type="button" data-folder="read2" aria-label="Leer frases">
+          <span class="mode-art"><span class="art-emoji">🧜</span><span class="art-chip">UN ELFO ROJO</span></span>
+          <span class="mode-name">Leer frases</span>
         </button>
         <button class="mode folder folder-write" type="button" data-folder="write" aria-label="Escribir">
           <span class="mode-art"><span class="art-emoji">✏️</span><span class="art-chip">a b c</span></span>
@@ -735,13 +739,15 @@
           <span class="mode-art"><span class="art-emoji">🎣</span><span class="art-chip">PATO</span></span>
           <span class="mode-name">Pesca palabras</span>
         </button>
-        <button class="mode mode-sino" type="button" data-mode="sino" aria-label="¿Sí o no? Lee la frase">
-          <span class="mode-art"><span class="art-emoji">👍</span><span class="art-chip">ES UN 🐱</span></span>
-          <span class="mode-name">¿Sí o no?</span>
-        </button>
         <button class="mode mode-build" type="button" data-mode="build" aria-label="Forma la palabra con sílabas">
           <span class="mode-art"><span class="art-emoji">🧩</span><span class="art-tile">GA</span><span class="art-tile t2">TO</span></span>
           <span class="mode-name">Forma palabras</span>
+        </button>
+      </div>
+      <div class="mode-group group-games" data-folder="read2" hidden>
+        <button class="mode mode-sino" type="button" data-mode="sino" aria-label="¿Sí o no? Lee la frase">
+          <span class="mode-art"><span class="art-emoji">👍</span><span class="art-chip">ES UN 🐱</span></span>
+          <span class="mode-name">¿Sí o no?</span>
         </button>
         <button class="mode mode-lcount" type="button" data-mode="lcount" aria-label="Lee y cuenta">
           <span class="mode-art"><span class="art-emoji">🧜</span><span class="art-chip">3 SIRENAS</span></span>
@@ -820,10 +826,10 @@
   </div>
 
   <script src="palabras.js?v=84"></script>
-  <script src="premios.js?v=45"></script>
+  <script src="premios.js?v=46"></script>
   <script src="ingles.js?v=80"></script>
   <script src="dinero.js?v=76"></script>
-  <script src="app.js?v=102"></script>
+  <script src="app.js?v=103"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

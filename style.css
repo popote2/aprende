@@ -1472,6 +1472,8 @@ html, body {
 .folder-eng   { background: #3d5a80; box-shadow: 0 8px 0 #293d57; }
 .folder-color { background: #2a9d8f; box-shadow: 0 8px 0 #1d6f65; }
 .folder-read .art-chip { color: #a35900; }
+.folder-read2 { background: #0891b2; box-shadow: 0 8px 0 #06627a; }
+.folder-read2 .art-chip { color: var(--red); font-size: .8em; }
 .folder-write .art-chip { color: var(--purple); text-transform: none; }
 .folder-eng .art-chip { color: #3d5a80; }
 .folder .mode-name { font-size: max(16px, calc(var(--card) * .14)); }
