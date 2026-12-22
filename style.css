@@ -1882,3 +1882,33 @@ html, body {
 .ct-line { display: flex; align-items: center; gap: .3em; flex-wrap: wrap; }
 .ct-art { font-weight: 900; color: var(--ink); font-size: min(6vh, 5vw); white-space: nowrap; }
 .trace-target.carta .tt-word { font-size: inherit; }
+
+/* «Escribe tu carta» (palabra entera en recuadros) */
+.cartag { grid-template-rows: auto auto minmax(0, 1fr); }
+.cw-top { display: flex; align-items: center; justify-content: center; gap: var(--gap); }
+.cw-pic { border: 0; background: none; cursor: pointer; font-size: min(14vh, 12vw); line-height: 1; padding: 0; }
+.cw-pic.lit { animation: hopSmall .5s ease; }
+.cw-word { display: inline-flex; gap: .12em; }
+.cw-slot { display: inline-block; min-width: .75em; text-align: center; font-weight: 900; color: var(--blue); font-size: min(6vh, 5vw);
+  border-bottom: 3px solid #b8ab84; line-height: 1.1; }
+.cw-slot.lit { animation: hopSmall .4s ease; }
+.ct-letter.sent { animation: cartaGo 2.2s ease-in 1s forwards; }
+.cw-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap); min-height: 0; }
+.cw-pad { position: relative; min-height: 0; border-radius: clamp(18px, 4vmin, 40px); background: #fff; box-shadow: 0 8px 0 #e6d3a0, inset 0 0 0 5px #f1d99a; overflow: hidden; }
+.cw-boxes { position: absolute; inset: 0; }
+.cw-boxes.nope { animation: wiggle .4s ease; }
+.cw-box { position: absolute; border: 3px dashed #c9ccd2; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(transparent 49%, #eef0f3 49% 51%, transparent 51%); }
+.cw-box.ok { border: 4px solid var(--green); background: #effaf2; }
+.cw-box.bad { border: 4px solid var(--red); animation: wiggle .4s ease; }
+.cw-hint { font-weight: 900; color: #dfe2e6; line-height: 1; visibility: hidden; }
+.cw-box.hint .cw-hint { visibility: visible; }
+.cw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; z-index: 2; }
+.cw-side { display: flex; flex-direction: column; gap: var(--gap); justify-content: flex-end; }
+.cw-clear { position: static; align-self: center; }
+.cartag .x-ok { width: min(26vw, 36vh); height: 30vh; }
+@media (orientation: portrait) {
+  .cw-main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .cw-side { flex-direction: row; align-items: center; }
+  .cartag .x-ok { flex: 1; width: auto; height: 13vh; flex-direction: row; gap: .4em; font-size: min(6vh, 9vw); }
+}

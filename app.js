@@ -105,7 +105,8 @@
   var elScore18 = document.getElementById('score18');
   var elScore19 = document.getElementById('score19');
   var elScore20 = document.getElementById('score20');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = score;
+  var elScore21 = document.getElementById('score21');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -195,7 +196,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18, elScore19, elScore20].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18, elScore19, elScore20, elScore21].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -746,8 +747,10 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = elArbol.hidden = elDonde.hidden = true;
-      if (mode === 'donde') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = elArbol.hidden = elDonde.hidden = elCarta.hidden = true;
+      if (mode === 'tcarta') {
+        startCarta();
+      } else if (mode === 'donde') {
         startDonde();
       } else if (mode === 'arbol') {
         startArbol();
@@ -781,7 +784,7 @@
         startBody();
       } else if (mode === 'sylq' || mode === 'wordq' || mode === 'readpic' || mode === 'build' || mode === 'english') {
         startQuiz(mode);
-      } else if (mode === 'trace' || mode === 'tlow' || mode === 'tword' || mode === 'tmiss' || mode === 'tcarta') {
+      } else if (mode === 'trace' || mode === 'tlow' || mode === 'tword' || mode === 'tmiss') {
         startTrace(mode);
       } else if (mode === 'read') {
         elReader.hidden = false;
@@ -829,6 +832,7 @@
     stopReyes();
     stopArbol();
     stopDonde();
+    stopCarta();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -1538,7 +1542,7 @@
   var lowIndex = 0;
   try { lowIndex = parseInt(localStorage.getItem(LOW_KEY), 10) || 0; } catch (e) {}
   function guided() { return tmode === 'trace' || tmode === 'tlow'; }
-  function wordMode() { return tmode === 'tword' || tmode === 'tcarta'; }   // palabra letra a letra (dictado o carta)
+  function wordMode() { return tmode === 'tword'; }
   // Otras formas de escribir la misma letra que también valen al escribir sin guía
   var LETTER_VARIANTS = {
     J: [[path([66, 10], arc(44, 64, 22, 26, 0, 170))]],                    // J sin raya
@@ -1583,7 +1587,7 @@
   function saveDict() { try { localStorage.setItem(DICT_KEY, JSON.stringify(dict)); } catch (e) {} }
   function dictLevel() { return settings.dictLevel || dict.lvl; }
   var DICT_NAMES = { 1: 'sílabas y palabras cortas', 2: 'dictado de palabras de 2 sílabas', 3: 'dictado de palabras de 3 sílabas' };
-  var FREE_WAIT_MS = 1800;
+  var FREE_WAIT_MS = 1800;            // sin tocar este tiempo: se corrige la letra escrita a mano
   // «Escribe tu carta a los Reyes»: regalos que se escriben como suenan
   var CARTA_WORDS = [['O-SO', '🧸', 'UN'], ['MO-TO', '🏍️', 'UNA'], ['TREN', '🚂', 'UN'], ['DA-DO', '🎲', 'UN'], ['PIA-NO', '🎹', 'UN'],
                      ['PUZ-LE', '🧩', 'UN'], ['LÁ-PIZ', '✏️', 'UN'], ['PE-LO-TA', '⚽', 'UNA'], ['CO-ME-TA', '🪁', 'UNA'],
@@ -1599,7 +1603,6 @@
   var carta = { lvl: 1, good: 0, bad: 0 };
   try { var cartaSaved = JSON.parse(localStorage.getItem(CARTA_KEY)); if (cartaSaved && cartaSaved.lvl) carta = cartaSaved; } catch (e) {}
   function saveCarta() { try { localStorage.setItem(CARTA_KEY, JSON.stringify(carta)); } catch (e) {} }
-  var cartaIntro = false;            // sin tocar este tiempo: se corrige la letra escrita a mano
 
   function traceLetters() {
     if (!settings.letters || !settings.letters.length) return TRACE_ORDER;
@@ -1861,52 +1864,11 @@
       }
       word.appendChild(sl);
     }
-    if (tmode === 'tcarta') {   // la carta: QUERIDOS REYES MAGOS: / QUIERO UN ____
-      var letter = document.createElement('div');
-      letter.className = 'ct-letter' + (wItem.sent ? ' sent' : '');
-      var dear = document.createElement('span');
-      dear.className = 'ct-dear';
-      dear.textContent = 'QUERIDOS REYES MAGOS:';
-      var line = document.createElement('div');
-      line.className = 'ct-line';
-      var art = document.createElement('span');
-      art.className = 'ct-art';
-      art.textContent = 'QUIERO ' + wItem.art;
-      line.appendChild(art);
-      line.appendChild(word);
-      var sign = document.createElement('span');
-      sign.className = 'ct-sign';
-      sign.textContent = 'INÉS';
-      letter.appendChild(dear); letter.appendChild(line); letter.appendChild(sign);
-      elTraceTarget.appendChild(letter);
-      return;
-    }
     elTraceTarget.appendChild(word);
   }
 
   function nextWriteRound() {
     traceTimers.forEach(clearTimeout); traceTimers = [];
-    elTraceTarget.classList.toggle('carta', tmode === 'tcarta');
-    if (tmode === 'tcarta') {
-      var cw;
-      do { cw = pickReview(CARTA_WORDS, 'write', function (x) { return x.text; }); } while (wItem && cw.text === wItem.text);
-      var lv = Math.max(1, Math.min(3, carta.lvl));
-      wItem = { text: cw.text, show: cw.show, emoji: cw.emoji, clip: cw.clip, sils: cw.sils, art: cw.art, end: cw.end, pos: 0, fails: 0, hinted: false,
-                copy: lv < 3 };
-      renderTarget();
-      newLetter(wItem.text.charAt(0), true);
-      var said0 = [];
-      if (cartaIntro) { cartaIntro = false; said0.push({ clip: 'tcarta', pitch: 1, rate: 1 }); }
-      said0.push({ clip: wItem.clip, pitch: 1, rate: 0.9 });
-      var sc0 = wItem.sils.length > 1 ? dictSylClip(wItem, 0) : null;
-      if (sc0) said0.push({ clip: sc0, pitch: 1, rate: 0.85 });
-      play(said0);
-      if (lv === 2) {   // nivel 2: la ve un momento y se tapa
-        var peekItem = wItem;
-        traceLater(3500, function () { if (wItem === peekItem && wItem.pos < wItem.text.length) { wItem.copy = false; renderTarget(); } });
-      }
-      return;
-    }
     if (tmode === 'tword') {
       var it = writeItem();
       wItem = { text: it.text, emoji: it.emoji, clip: it.clip, sils: it.sils, pos: 0, fails: 0, hinted: false,
@@ -1964,15 +1926,6 @@
       if (dict.bad >= 3 && dict.lvl > 1) { dict.lvl--; dict.bad = 0; }
       saveDict();
       wItem.pos = wItem.text.length;
-    } else if (tmode === 'tcarta') {
-      record('write', 'carta: ' + wItem.text, wItem.fails === 0);
-      if (!wItem.hinted) { carta.good++; carta.bad = 0; } else { carta.bad++; carta.good = 0; }
-      if (carta.good >= 3 && carta.lvl < 3) { carta.lvl++; carta.good = 0; }
-      if (carta.bad >= 3 && carta.lvl > 1) { carta.lvl--; carta.bad = 0; }
-      saveCarta();
-      wItem.pos = wItem.text.length;
-      wItem.copy = false;
-      wItem.sent = true;          // la carta se dobla y se va con los camellos
     } else record('miss', wItem.text, wItem.fails === 0);
     if (!guided()) {
       renderTarget();
@@ -2006,8 +1959,6 @@
         if (k > 0) list.push({ clip: 'y', pitch: 1, rate: 0.95 });
         list.push({ clip: btn.traceWord.clip, pitch: 1, rate: 0.9, onStart: function () { bounce(btn, 'lit'); } });
       });
-    } else if (tmode === 'tcarta') {
-      list.push({ clip: wItem.end, pitch: 1, rate: 0.95 });   // "Quiero una pelota."
     } else {
       list.push({ clip: wItem.clip, pitch: 1, rate: 0.9, onStart: function () { bounce(elTraceTarget, 'cheer'); } });
     }
@@ -2022,7 +1973,6 @@
 
   function startTrace(m) {
     tmode = m || 'trace';
-    cartaIntro = tmode === 'tcarta';
     wItem = null;
     elTrace.hidden = false;
     elTrace.classList.toggle('writing', !guided());
@@ -2497,7 +2447,7 @@
                     ['reyes', '👑 La carta a los Reyes', 'lee la carta y mete en el saco los regalos que pide', 'Navidad'],
                     ['arbol', '🎄 Decora el árbol', 'lee «tres bolas rojas» y ponlas en el árbol', 'Navidad'],
                     ['donde', '🧝 ¿Dónde está el elfo?', 'lee «el elfo está debajo de la mesa» y toca el sitio', 'Navidad'],
-                    ['tcarta', '✉️ Escribe tu carta', 'escribe con el dedo el regalo que pide a los Reyes', 'Navidad']];
+                    ['tcarta', '✉️ Escribe tu carta', 'oye el regalo y escribe la palabra entera, una letra en cada recuadro', 'Navidad']];
   var ALL_LETTERS = [];
   SILABAS.forEach(function (x) {
     var c = window.letrasDe(x[0])[0];
@@ -2831,7 +2781,7 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
@@ -4933,6 +4883,186 @@
     dnTimers.push(setTimeout(next, 9000));
   }
   document.getElementById('home22').addEventListener('click', goHome);
+
+  // ---------- «Escribe tu carta»: oye el regalo y escribe la palabra entera, una letra en cada recuadro ----------
+  var elCarta = document.getElementById('tcarta');
+  var elCPic = document.getElementById('cPic');
+  var elCArt = document.getElementById('cArt');
+  var elCWord = document.getElementById('cWord');
+  var elCLetter = document.getElementById('cLetter');
+  var elCPad = document.getElementById('cPad');
+  var elCBoxes = document.getElementById('cBoxes');
+  var elCCanvas = document.getElementById('cCanvas');
+  var elCClear = document.getElementById('cClear');
+  var elCOk = document.getElementById('cOk');
+  var cwR = null, cwTimers = [], cwIntro = false, cwCtx = null, cwGeo = null, cwInk = null;
+  function stopCarta() { cwTimers.forEach(clearTimeout); cwTimers = []; cwR = null; elCarta.hidden = true; }
+  function startCarta() { elCarta.hidden = false; cwIntro = true; cartaRound(); }
+  function cartaList() {   // nivel 1: 3-4 letras; 2: 5 letras; 3: 6 o más
+    var lv = Math.max(1, Math.min(3, carta.lvl));
+    return CARTA_WORDS.filter(function (w) { var n = w.text.length; return lv === 1 ? n <= 4 : lv === 2 ? n === 5 : n >= 6; });
+  }
+  function cartaRound() {
+    cwTimers.forEach(clearTimeout); cwTimers = [];
+    var list = cartaList(), w;
+    do { w = pickReview(list, 'write', function (x) { return 'carta: ' + x.text; }); } while (cwR && w === cwR.w && list.length > 1);
+    cwR = { w: w, boxes: w.text.split('').map(function () { return { ink: [], ok: false, miss: 0 }; }), tries: 0, hinted: false, busy: false };
+    elCPic.textContent = w.emoji;
+    elCArt.textContent = 'QUIERO ' + w.art;
+    elCLetter.classList.remove('sent');
+    elCWord.innerHTML = '';
+    w.text.split('').forEach(function () { var x = document.createElement('span'); x.className = 'cw-slot'; x.textContent = ' '; elCWord.appendChild(x); });
+    elCBoxes.innerHTML = '';
+    w.text.split('').forEach(function (l, i) {
+      var b = document.createElement('div');
+      b.className = 'cw-box';
+      var hint = document.createElement('span');
+      hint.className = 'cw-hint';
+      hint.textContent = w.show.charAt(i);
+      b.appendChild(hint);
+      elCBoxes.appendChild(b);
+    });
+    cwLayout();
+    var said = [];
+    if (cwIntro) { cwIntro = false; said.push({ clip: 'tcarta', pitch: 1, rate: 1 }); }
+    said.push({ clip: w.clip, pitch: 1, rate: 0.85 });
+    play(said);
+  }
+  // recuadros: tan grandes como quepan, en una fila
+  function cwLayout() {
+    if (!cwR) return;
+    var r = elCPad.getBoundingClientRect(), n = cwR.w.text.length, dpr = window.devicePixelRatio || 1;
+    var gap = 8, side = Math.max(10, Math.min((r.width - gap * (n + 1)) / n, r.height * 0.86));
+    var x0 = (r.width - (side * n + gap * (n - 1))) / 2, y0 = (r.height - side) / 2;
+    cwGeo = { x0: x0, y0: y0, side: side, gap: gap, w: r.width, h: r.height };
+    Array.prototype.forEach.call(elCBoxes.children, function (b, i) {
+      b.style.left = (x0 + i * (side + gap)) + 'px'; b.style.top = y0 + 'px';
+      b.style.width = b.style.height = side + 'px';
+      b.style.fontSize = (side * 0.8) + 'px';
+    });
+    elCCanvas.width = Math.round(r.width * dpr); elCCanvas.height = Math.round(r.height * dpr);
+    cwCtx = elCCanvas.getContext && elCCanvas.getContext('2d');
+    cwDraw();
+  }
+  function cwDraw() {
+    if (!cwCtx || !cwR) return;
+    var dpr = window.devicePixelRatio || 1;
+    cwCtx.clearRect(0, 0, elCCanvas.width, elCCanvas.height);
+    cwCtx.lineCap = cwCtx.lineJoin = 'round';
+    cwCtx.lineWidth = Math.max(5, cwGeo.side * 0.07) * dpr;
+    function stroke(st, color) {
+      cwCtx.strokeStyle = color;
+      cwCtx.beginPath();
+      st.forEach(function (p, i) { if (i) cwCtx.lineTo(p[0] * dpr, p[1] * dpr); else cwCtx.moveTo(p[0] * dpr, p[1] * dpr); });
+      if (st.length === 1) cwCtx.lineTo(st[0][0] * dpr + 0.1, st[0][1] * dpr);
+      cwCtx.stroke();
+    }
+    cwR.boxes.forEach(function (b) { b.ink.forEach(function (st) { stroke(st, b.ok ? '#1f9d45' : '#1e3a8a'); }); });
+    if (cwInk) stroke(cwInk, '#1e3a8a');
+  }
+  function cwPoint(e) { var r = elCCanvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  elCCanvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (!cwR || cwR.busy) return;
+    unlockSound();
+    if (!cwCtx) cwLayout();
+    try { elCCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    cwInk = [cwPoint(e)];
+    cwDraw();
+  });
+  elCCanvas.addEventListener('pointermove', function (e) {
+    if (!cwInk) return;
+    e.preventDefault();
+    var q = cwPoint(e), last = cwInk[cwInk.length - 1];
+    if (Math.hypot(q[0] - last[0], q[1] - last[1]) > 1) cwInk.push(q);
+    cwDraw();
+  });
+  function cwUp() {
+    if (!cwInk || !cwR) { cwInk = null; return; }
+    var st = cwInk; cwInk = null;
+    // el trazo va al recuadro donde está su centro
+    var cx = 0; st.forEach(function (p) { cx += p[0]; }); cx /= st.length;
+    var i = Math.floor((cx - cwGeo.x0 + cwGeo.gap / 2) / (cwGeo.side + cwGeo.gap));
+    i = Math.max(0, Math.min(cwR.boxes.length - 1, i));
+    if (!cwR.boxes[i].ok) cwR.boxes[i].ink.push(st);
+    cwDraw();
+  }
+  elCCanvas.addEventListener('pointerup', cwUp);
+  elCCanvas.addEventListener('pointercancel', cwUp);
+  window.addEventListener('resize', function () { if (!elCarta.hidden && cwR) {
+    // los trazos se guardan en píxeles: al girar el móvil se borran los que no están bien
+    cwR.boxes.forEach(function (b) { if (!b.ok) b.ink = []; });
+    var old = cwGeo; cwLayout();
+    if (old) cwR.boxes.forEach(function (b, i) { if (b.ok) b.ink = b.ink.map(function (st) { return st.map(function (p) {
+      var ox = old.x0 + i * (old.side + old.gap), nx = cwGeo.x0 + i * (cwGeo.side + cwGeo.gap), k = cwGeo.side / old.side;
+      return [nx + (p[0] - ox) * k, cwGeo.y0 + (p[1] - old.y0) * k]; }); }); });
+    cwDraw();
+  } });
+  elCClear.addEventListener('click', function () { unlockSound(); if (!cwR || cwR.busy) return; cwR.boxes.forEach(function (b) { if (!b.ok) b.ink = []; }); cwDraw(); });
+  elCPic.addEventListener('click', function () { unlockSound(); if (cwR) { bounce(elCPic, 'lit'); play([{ clip: cwR.w.clip, pitch: 1, rate: 0.8 }]); } });
+  // ¿es esa letra? (igual que al escribir sin guía en el Dictado)
+  function judgeBox(box, i, letter) {
+    var pts = [], ox = cwGeo.x0 + i * (cwGeo.side + cwGeo.gap), k = 100 / cwGeo.side;
+    box.ink.forEach(function (st) { st.forEach(function (p) { pts.push([(p[0] - ox) * k, (p[1] - cwGeo.y0) * k]); }); });
+    if (pts.length < 4) return false;
+    var bi = bbox(pts);
+    if (Math.max(bi[3] - bi[1], bi[2] - bi[0]) < 12) return false;
+    if (pts.length > 160) { var step = pts.length / 160, red = []; for (var q = 0; q < 160; q++) red.push(pts[Math.floor(q * step)]); pts = red; }
+    function score(l) { return Math.min.apply(null, TPL[l].map(function (t) { return shapeScore(pts, t); })); }
+    var own = score(letter), best = Infinity;
+    Object.keys(TPL).forEach(function (l) { if (l !== letter) best = Math.min(best, score(l)); });
+    return own <= FREE_MAX && own <= best * FREE_RATIO;
+  }
+  function cartaOk() {
+    var r = cwR;
+    if (!r || r.busy) return;
+    unlockSound();
+    if (!r.boxes.some(function (b) { return b.ink.length && !b.ok; }) && !r.boxes.every(function (b) { return b.ok; })) {
+      bounce(elCBoxes, 'nope'); play([{ clip: r.w.clip, pitch: 1, rate: 0.85 }]); return;   // aún no ha escrito nada
+    }
+    r.tries++;
+    var bad = [];
+    r.boxes.forEach(function (b, i) {
+      if (b.ok) return;
+      if (judgeBox(b, i, r.w.text.charAt(i))) {
+        b.ok = true;
+        elCWord.children[i].textContent = r.w.show.charAt(i);   // la letra pasa a la carta
+        bounce(elCWord.children[i], 'lit');
+        elCBoxes.children[i].className = 'cw-box ok';
+      } else {
+        b.miss++; b.ink = []; bad.push(i);
+        var el = elCBoxes.children[i];
+        el.className = 'cw-box bad' + (b.miss >= 2 ? ' hint' : '');   // a la segunda, la letra en gris para repasarla
+        if (b.miss >= 2) r.hinted = true;
+      }
+    });
+    cwDraw();
+    if (bad.length) {
+      // "¡Casi!" y otra vez la palabra; las letras buenas se quedan
+      play([{ clip: 'uy', pitch: 1.1, rate: 1 }, { clip: r.w.clip, pitch: 1, rate: 0.8 }]);
+      return;
+    }
+    r.busy = true;
+    var clean = r.tries === 1;
+    record('write', 'carta: ' + r.w.text, clean);
+    if (clean) { carta.good++; carta.bad = 0; } else if (r.hinted) { carta.bad++; carta.good = 0; } else carta.good = 0;
+    if (carta.good >= 3 && carta.lvl < 3) { carta.lvl++; carta.good = 0; }
+    if (carta.bad >= 3 && carta.lvl > 1) { carta.lvl--; carta.bad = 0; }
+    saveCarta();
+    var prize = addPoint();
+    elCLetter.classList.add('sent');      // la carta se va volando a los Reyes
+    var done = false;
+    function next() {
+      if (done || r !== cwR) return;
+      done = true;
+      if (prize) showReward(prize, function () { if (!elCarta.hidden) cartaRound(); });
+      else cartaRound();
+    }
+    play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }, { clip: r.w.end, pitch: 1, rate: 0.95 }], function () { cwTimers.push(setTimeout(next, 2200)); });
+    cwTimers.push(setTimeout(next, 10000));
+  }
+  elCOk.addEventListener('click', cartaOk);
+  document.getElementById('home23').addEventListener('click', goHome);
 
   function splatPath() {             // mancha de pintura: un círculo con bultos al azar
     var n = 11, pts = [];
