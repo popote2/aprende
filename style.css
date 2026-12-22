@@ -1865,3 +1865,20 @@ html, body {
   .dondeg .l-text { font-size: min(6vh, calc(140vw / var(--len, 14))); }
   .dn-spot { width: 10%; }
 }
+
+/* ---------- «Escribe tu carta a los Reyes» ---------- */
+.mode-tcarta { background: #b45309; box-shadow: 0 8px 0 #7c3a06; }
+.mode-tcarta .art-chip { color: #7c3a06; }
+.tslot.ghost { color: #c9ccd2; }
+.trace-target.carta { gap: calc(var(--gap) * .6); }
+.ct-letter { display: flex; flex-direction: column; align-items: flex-start; gap: .1em; padding: .3em .8em .4em; min-width: 0;
+  background: repeating-linear-gradient(#fffdf3 0 1.5em, #e8e2cc 1.5em calc(1.5em + 1px)); border-radius: 6px 20px 6px 20px;
+  box-shadow: 0 6px 0 #d9cfa8, 0 10px 16px rgba(0, 0, 0, .12); transform: rotate(-1deg); transform-origin: center; }
+.ct-letter.sent { animation: cartaGo 2.4s ease-in 1.2s forwards; }
+@keyframes cartaGo { 20% { transform: rotate(-1deg) scale(.6); } 40% { transform: rotate(8deg) scale(.4) translateY(-20%); }
+  100% { transform: rotate(20deg) scale(.2) translate(400%, -200%); opacity: 0; } }
+.ct-dear, .ct-sign { font-weight: 900; color: #8a7a55; font-size: min(3vh, 3.2vw); letter-spacing: .05em; }
+.ct-sign { align-self: flex-end; color: #c0392b; }
+.ct-line { display: flex; align-items: center; gap: .3em; flex-wrap: wrap; }
+.ct-art { font-weight: 900; color: var(--ink); font-size: min(6vh, 5vw); white-space: nowrap; }
+.trace-target.carta .tt-word { font-size: inherit; }

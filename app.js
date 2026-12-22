@@ -320,9 +320,12 @@
 
   function clipUrl(name) { return 'audio/' + name + '.mp3'; }
 
-  function loadClips() {
+  var clipAsked = {};
+  function loadClips() {   // se llama al principio y otra vez al final (los juegos de más abajo añaden sus frases)
     if (!window.fetch) return;
     Object.keys(CLIPS).forEach(function (name) {
+      if (clipAsked[name]) return;
+      clipAsked[name] = true;
       fetch(clipUrl(name))
         .then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
         .then(function (data) { raw[name] = data; available[name] = true; decodeClip(name); })
@@ -778,7 +781,7 @@
         startBody();
       } else if (mode === 'sylq' || mode === 'wordq' || mode === 'readpic' || mode === 'build' || mode === 'english') {
         startQuiz(mode);
-      } else if (mode === 'trace' || mode === 'tlow' || mode === 'tword' || mode === 'tmiss') {
+      } else if (mode === 'trace' || mode === 'tlow' || mode === 'tword' || mode === 'tmiss' || mode === 'tcarta') {
         startTrace(mode);
       } else if (mode === 'read') {
         elReader.hidden = false;
@@ -1535,6 +1538,7 @@
   var lowIndex = 0;
   try { lowIndex = parseInt(localStorage.getItem(LOW_KEY), 10) || 0; } catch (e) {}
   function guided() { return tmode === 'trace' || tmode === 'tlow'; }
+  function wordMode() { return tmode === 'tword' || tmode === 'tcarta'; }   // palabra letra a letra (dictado o carta)
   // Otras formas de escribir la misma letra que también valen al escribir sin guía
   var LETTER_VARIANTS = {
     J: [[path([66, 10], arc(44, 64, 22, 26, 0, 170))]],                    // J sin raya
@@ -1579,7 +1583,23 @@
   function saveDict() { try { localStorage.setItem(DICT_KEY, JSON.stringify(dict)); } catch (e) {} }
   function dictLevel() { return settings.dictLevel || dict.lvl; }
   var DICT_NAMES = { 1: 'sílabas y palabras cortas', 2: 'dictado de palabras de 2 sílabas', 3: 'dictado de palabras de 3 sílabas' };
-  var FREE_WAIT_MS = 1800;            // sin tocar este tiempo: se corrige la letra escrita a mano
+  var FREE_WAIT_MS = 1800;
+  // «Escribe tu carta a los Reyes»: regalos que se escriben como suenan
+  var CARTA_WORDS = [['O-SO', '🧸', 'UN'], ['MO-TO', '🏍️', 'UNA'], ['TREN', '🚂', 'UN'], ['DA-DO', '🎲', 'UN'], ['PIA-NO', '🎹', 'UN'],
+                     ['PUZ-LE', '🧩', 'UN'], ['LÁ-PIZ', '✏️', 'UN'], ['PE-LO-TA', '⚽', 'UNA'], ['CO-ME-TA', '🪁', 'UNA'],
+                     ['MU-ÑE-CA', '🪆', 'UNA'], ['PA-TI-NES', '🛼', 'UNOS'], ['PA-TI-NE-TE', '🛴', 'UN']].map(function (x) {
+    var t = x[0].replace(/-/g, '');
+    return { text: noTildes(t), show: t, sils: noTildes(x[0]).split('-'), emoji: x[1], art: x[2], clip: window.palabraClip(x[0]), end: 'ct-' + window.clipNorm(t) };
+  });
+  CLIPS['tcarta'] = 'Escribe en la carta el regalo que quieres pedir a los Reyes.';
+  CARTA_WORDS.forEach(function (w) { CLIPS[w.end] = 'Quiero ' + w.art.toLowerCase() + ' ' + w.show.toLowerCase() + '.'; });
+  CLIPS[window.palabraClip('MU-ÑE-CA')] = 'muñeca';
+  ['O', 'TREN', 'PIA', 'PUZ', 'PIZ', 'ÑE', 'NES'].forEach(function (x) { var k = 'q-' + window.clipNorm(x); if (!CLIPS[k]) CLIPS[k] = x.toLowerCase() + '.'; });
+  var CARTA_KEY = 'sumas.carta';
+  var carta = { lvl: 1, good: 0, bad: 0 };
+  try { var cartaSaved = JSON.parse(localStorage.getItem(CARTA_KEY)); if (cartaSaved && cartaSaved.lvl) carta = cartaSaved; } catch (e) {}
+  function saveCarta() { try { localStorage.setItem(CARTA_KEY, JSON.stringify(carta)); } catch (e) {} }
+  var cartaIntro = false;            // sin tocar este tiempo: se corrige la letra escrita a mano
 
   function traceLetters() {
     if (!settings.letters || !settings.letters.length) return TRACE_ORDER;
@@ -1819,7 +1839,7 @@
     ear.addEventListener('click', function () {
       bounce(ear, 'lit');
       var list = [{ clip: wItem.clip, pitch: 1, rate: 0.9 }];
-      if (tmode === 'tword' && wItem.pos < wItem.text.length && wItem.sils.length > 1) {
+      if (wordMode() && wItem.pos < wItem.text.length && wItem.sils.length > 1) {
         var sc = dictSylClip(wItem, wItem.pos);
         if (sc) list.push({ clip: sc, pitch: 1, rate: 0.85 });
       }
@@ -1834,18 +1854,59 @@
       sl.className = 'tslot';
       sl.textContent = (wItem.show || wItem.text).charAt(k);
       if (tmode === 'tmiss' && k === wItem.pos) { sl.className = 'tslot miss'; sl.textContent = '?'; }
-      if (tmode === 'tword') {
+      if (wordMode()) {
         sl.className = 'tslot' + (k < wItem.pos ? ' done' : k === wItem.pos ? ' cur' : '') +
-          (k > 0 && sylStarts(wItem, k) ? ' gap' : '');
+          (k > 0 && sylStarts(wItem, k) ? ' gap' : '') + (wItem.copy && k >= wItem.pos ? ' ghost' : '');
         if (!wItem.copy && k >= wItem.pos) sl.textContent = '\u00a0';   // dictado: no se ve
       }
       word.appendChild(sl);
+    }
+    if (tmode === 'tcarta') {   // la carta: QUERIDOS REYES MAGOS: / QUIERO UN ____
+      var letter = document.createElement('div');
+      letter.className = 'ct-letter' + (wItem.sent ? ' sent' : '');
+      var dear = document.createElement('span');
+      dear.className = 'ct-dear';
+      dear.textContent = 'QUERIDOS REYES MAGOS:';
+      var line = document.createElement('div');
+      line.className = 'ct-line';
+      var art = document.createElement('span');
+      art.className = 'ct-art';
+      art.textContent = 'QUIERO ' + wItem.art;
+      line.appendChild(art);
+      line.appendChild(word);
+      var sign = document.createElement('span');
+      sign.className = 'ct-sign';
+      sign.textContent = 'INÉS';
+      letter.appendChild(dear); letter.appendChild(line); letter.appendChild(sign);
+      elTraceTarget.appendChild(letter);
+      return;
     }
     elTraceTarget.appendChild(word);
   }
 
   function nextWriteRound() {
     traceTimers.forEach(clearTimeout); traceTimers = [];
+    elTraceTarget.classList.toggle('carta', tmode === 'tcarta');
+    if (tmode === 'tcarta') {
+      var cw;
+      do { cw = pickReview(CARTA_WORDS, 'write', function (x) { return x.text; }); } while (wItem && cw.text === wItem.text);
+      var lv = Math.max(1, Math.min(3, carta.lvl));
+      wItem = { text: cw.text, show: cw.show, emoji: cw.emoji, clip: cw.clip, sils: cw.sils, art: cw.art, end: cw.end, pos: 0, fails: 0, hinted: false,
+                copy: lv < 3 };
+      renderTarget();
+      newLetter(wItem.text.charAt(0), true);
+      var said0 = [];
+      if (cartaIntro) { cartaIntro = false; said0.push({ clip: 'tcarta', pitch: 1, rate: 1 }); }
+      said0.push({ clip: wItem.clip, pitch: 1, rate: 0.9 });
+      var sc0 = wItem.sils.length > 1 ? dictSylClip(wItem, 0) : null;
+      if (sc0) said0.push({ clip: sc0, pitch: 1, rate: 0.85 });
+      play(said0);
+      if (lv === 2) {   // nivel 2: la ve un momento y se tapa
+        var peekItem = wItem;
+        traceLater(3500, function () { if (wItem === peekItem && wItem.pos < wItem.text.length) { wItem.copy = false; renderTarget(); } });
+      }
+      return;
+    }
     if (tmode === 'tword') {
       var it = writeItem();
       wItem = { text: it.text, emoji: it.emoji, clip: it.clip, sils: it.sils, pos: 0, fails: 0, hinted: false,
@@ -1871,8 +1932,8 @@
     tr.state = 'feedback';
     demo = null;
     elTraceClear.hidden = true;
-    if (tmode === 'tword' && tr.hint) wItem.hinted = true;
-    if (tmode === 'tword' && wItem.pos < wItem.text.length - 1) {
+    if (wordMode() && tr.hint) wItem.hinted = true;
+    if (wordMode() && wItem.pos < wItem.text.length - 1) {
       // Todo lo que suena es de la letra que toca ahora (no de la que acaba de escribir):
       // si empieza otra sílaba, cómo suena ("to..."); en copia, además, el nombre de la letra.
       var said = [];
@@ -1903,6 +1964,15 @@
       if (dict.bad >= 3 && dict.lvl > 1) { dict.lvl--; dict.bad = 0; }
       saveDict();
       wItem.pos = wItem.text.length;
+    } else if (tmode === 'tcarta') {
+      record('write', 'carta: ' + wItem.text, wItem.fails === 0);
+      if (!wItem.hinted) { carta.good++; carta.bad = 0; } else { carta.bad++; carta.good = 0; }
+      if (carta.good >= 3 && carta.lvl < 3) { carta.lvl++; carta.good = 0; }
+      if (carta.bad >= 3 && carta.lvl > 1) { carta.lvl--; carta.bad = 0; }
+      saveCarta();
+      wItem.pos = wItem.text.length;
+      wItem.copy = false;
+      wItem.sent = true;          // la carta se dobla y se va con los camellos
     } else record('miss', wItem.text, wItem.fails === 0);
     if (!guided()) {
       renderTarget();
@@ -1936,6 +2006,8 @@
         if (k > 0) list.push({ clip: 'y', pitch: 1, rate: 0.95 });
         list.push({ clip: btn.traceWord.clip, pitch: 1, rate: 0.9, onStart: function () { bounce(btn, 'lit'); } });
       });
+    } else if (tmode === 'tcarta') {
+      list.push({ clip: wItem.end, pitch: 1, rate: 0.95 });   // "Quiero una pelota."
     } else {
       list.push({ clip: wItem.clip, pitch: 1, rate: 0.9, onStart: function () { bounce(elTraceTarget, 'cheer'); } });
     }
@@ -1950,6 +2022,7 @@
 
   function startTrace(m) {
     tmode = m || 'trace';
+    cartaIntro = tmode === 'tcarta';
     wItem = null;
     elTrace.hidden = false;
     elTrace.classList.toggle('writing', !guided());
@@ -2154,7 +2227,7 @@
     if (tr.fails >= 2) { tr.hint = true; list.push({ clip: letterClip(tr.letter), pitch: 1, rate: 0.9 }); }
     else {
       // dictado: se repite la sílaba que está escribiendo; si no, la palabra
-      var again = tmode === 'tword' ? dictSylClip(wItem, wItem.pos) : null;
+      var again = wordMode() ? dictSylClip(wItem, wItem.pos) : null;
       list.push({ clip: again || wItem.clip, pitch: 1, rate: 0.9 });
     }
     play(list);
@@ -2423,7 +2496,8 @@
                     ['elfcol', '🧝 Elfos de colores', 'lee el color y toca el elfo de ese color', 'Navidad'],
                     ['reyes', '👑 La carta a los Reyes', 'lee la carta y mete en el saco los regalos que pide', 'Navidad'],
                     ['arbol', '🎄 Decora el árbol', 'lee «tres bolas rojas» y ponlas en el árbol', 'Navidad'],
-                    ['donde', '🧝 ¿Dónde está el elfo?', 'lee «el elfo está debajo de la mesa» y toca el sitio', 'Navidad']];
+                    ['donde', '🧝 ¿Dónde está el elfo?', 'lee «el elfo está debajo de la mesa» y toca el sitio', 'Navidad'],
+                    ['tcarta', '✉️ Escribe tu carta', 'escribe con el dedo el regalo que pide a los Reyes', 'Navidad']];
   var ALL_LETTERS = [];
   SILABAS.forEach(function (x) {
     var c = window.letrasDe(x[0])[0];
@@ -2762,6 +2836,9 @@
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
         saveBody();
+      } else if (what === 'carta') {
+        carta = { lvl: 1, good: 0, bad: 0 };
+        saveCarta();
       } else if (what === 'donde') {
         dnLvl = { n: 1, streak: 0, bad: 0 };
         saveDnLvl();
@@ -5161,6 +5238,7 @@
     requestAnimationFrame(frame);
   }
   scheduleRoach((60 + Math.random() * 120) * 1000);   // la primera, entre 1 y 3 minutos
+  loadClips();   // las frases de todos los juegos ya están en CLIPS: se cargan las que faltaban
 
   // Si la app pasa a segundo plano, se detiene; al volver, empieza una suma nueva
   document.addEventListener('visibilitychange', function () {
