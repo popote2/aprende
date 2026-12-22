@@ -4,7 +4,7 @@
 // Cambia CACHE si modificas la lista de archivos.
 importScripts('palabras.js', 'premios.js', 'ingles.js', 'dinero.js');   // palabras para leer y pegatinas
 
-var CACHE = 'sumas-v106';
+var CACHE = 'sumas-v107';
 // Grabaciones opcionales: se guardan si existen; si faltan no pasa nada
 var OPTIONAL = ['muy-bien', 'uy', 'quedan', 'son', 'premio', 'premio-oro', 'album-completo', 'album-nuevo', 'cucaracha', 'ennum', 'spell', 'readpic', 'memory', 'fish', 'sino', 'sorpresa-zapatero', 'sorpresa-palometa', 'elves', 'elfcol', 'lcount', 'no-entiendo', 'paint', 'place', 'pn-faltan', 'pn-sobran', 'elige-color', 'elige-personaje', 'reyes', 'quiero', 'arbol', 'arbol-lleno', 'donde', 'tcarta', 'w-munyeca', 'q-o', 'q-tren', 'q-pia', 'q-puz', 'q-piz', 'q-nye', 'q-nes', 'ct-oso', 'ct-moto', 'ct-tren', 'ct-dado', 'ct-piano', 'ct-puzle', 'ct-lapiz', 'ct-pelota', 'ct-cometa', 'ct-munyeca', 'ct-patines', 'ct-patinete', 'dn-arbol-encima', 'dn-arbol-debajo', 'dn-arbol-lado', 'dn-chimenea-encima', 'dn-chimenea-dentro', 'dn-caja-dentro', 'dn-caja-lado', 'dn-mesa-encima', 'dn-mesa-debajo', 'dn-sofa-encima', 'ar-estrella-1', 'mas', 'elf-faltan', 'elf-sobran', 'jojojo', 'sorpresa-elfo', 'sorpresa-noel', 'colores',
   'w-rojo', 'w-azul', 'w-verde', 'w-amarillo', 'w-rosa', 'w-naranja', 'w-morado', 'w-marron', 'w-negro', 'w-blanco', 'w-gris'];
@@ -18,6 +18,8 @@ var OPTIONAL = ['muy-bien', 'uy', 'quedan', 'son', 'premio', 'premio-oro', 'albu
 ['bola-rojo', 'bola-azul', 'bola-amarillo', 'bola-rosa', 'bola-morado', 'campana', 'lazo', 'vela', 'regalo'].forEach(function (k) {
   for (var q = 1; q <= 3; q++) OPTIONAL.push('ar-' + k + '-' + q);
 });
+OPTIONAL.push('spellani', 'w-sapo', 'w-canario', 'w-puma', 'w-camaleon', 'w-medusa', 'q-on', 'q-pan', 'q-gre', 'q-pul', 'q-del', 'q-fin', 'q-e', 'q-fan', 'q-tor', 'q-rio', 'q-fla', 'q-men', 'q-col', 'q-tria');
+var FOTOS = ["./fotos/gato.jpg", "./fotos/pato.jpg", "./fotos/oso.jpg", "./fotos/leon.jpg", "./fotos/mono.jpg", "./fotos/foca.jpg", "./fotos/panda.jpg", "./fotos/tigre.jpg", "./fotos/pulpo.jpg", "./fotos/toro.jpg", "./fotos/loro.jpg", "./fotos/conejo.jpg", "./fotos/delfin.jpg", "./fotos/elefante.jpg", "./fotos/tortuga.jpg", "./fotos/sapo.jpg", "./fotos/paloma.jpg", "./fotos/canario.jpg", "./fotos/flamenco.jpg", "./fotos/puma.jpg", "./fotos/caracol.jpg", "./fotos/mariposa.jpg", "./fotos/nutria.jpg", "./fotos/camaleon.jpg", "./fotos/medusa.jpg"];
 for (var n = 0; n <= 10; n++) OPTIONAL.push('era-' + n, 'si-a-' + n, 'quito-' + n, 'pongo-' + n);
 self.PALABRAS.forEach(function (p) {
   var sils = p[0].split('-');
@@ -51,6 +53,7 @@ OPTIONAL = OPTIONAL.map(function (name) { return './audio/' + name + '.mp3'; });
 (self.ALBUMES || []).forEach(function (a) {   // dibujos propios de las pegatinas
   a[2].forEach(function (st) { if (/\.svg$/.test(st[0])) OPTIONAL.push('./' + st[0]); });
 });
+OPTIONAL = OPTIONAL.concat(FOTOS);   // fotos de «Atrapa el animal»
 var ASSETS = [
   './',
   './index.html',

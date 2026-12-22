@@ -280,6 +280,7 @@
   CLIPS['sorpresa-elfo'] = '¡Hola Inés! ¡Soy un elfo de Papá Noel!';
   CLIPS['sorpresa-noel'] = '¡Jo, jo, jo! ¡Feliz Navidad, Inés!';
   CLIPS['spell'] = 'Escucha la palabra y toca sus letras.';
+  CLIPS['spellani'] = 'Atrapa el animal tocándolo, y escribe su nombre.';
   CLIPS['ennum'] = 'Escucha el número en inglés y toca su cuadro.';
   (window.MAS_NUMEROS || []).forEach(function (w) { CLIPS[window.inglesClip(w[0])] = w[0]; CLIPS[window.esClip(w[1])] = 'es ' + w[1] + '.'; });
   CLIPS['sorpresa-zapatero'] = '¡Mira! ¡Un zapatero!';
@@ -772,8 +773,8 @@
         startMemo();
       } else if (mode === 'fish') {
         startFish();
-      } else if (mode === 'spell') {
-        startSpell();
+      } else if (mode === 'spell' || mode === 'spellani') {
+        startSpell(mode === 'spellani');
       } else if (mode === 'ennum') {
         startEnNum();
       } else if (mode === 'money' || mode === 'bugs') {
@@ -2438,6 +2439,7 @@
                     ['tword', '✏️ Dictado', 'escribe lo que oye, letra a letra', 'Escribir'],
                     ['tmiss', '❓ Letra que falta', 'escribe la letra sin ayuda', 'Escribir'],
                     ['spell', '🔤 Escucha y escribe', 'oye una palabra y toca sus letras', 'Escribir'],
+                    ['spellani', '🦁 Atrapa el animal', 'idea de Inés: atrapa la foto del animal y escribe su nombre', 'Escribir'],
                     ['english', '🔤 Inglés', 'escucha en inglés y toca el dibujo', 'Inglés'],
                     ['body', '👃 Touch your nose', 'inglés: toca esa parte del cuerpo', 'Inglés'],
                     ['ennum', '🔢 Numbers', 'inglés: oye un número y toca su cuadro', 'Inglés'],
@@ -2657,6 +2659,8 @@
     var elBugsShow = document.getElementById('pBugsShow');
     elBugsShow.checked = !!settings.bugsShow;
     elBugsShow.onchange = function () { settings.bugsShow = elBugsShow.checked; saveSettings(); };
+    var elCred = document.getElementById('pFotos');
+    if (elCred && !elCred.childNodes.length) elCred.textContent = ANI_CREDITS.map(function (c) { return c[0].charAt(0) + c[0].slice(1).toLowerCase() + ': ' + c[1] + ' (' + c[2] + ')'; }).join(' · ');
     var elReview = document.getElementById('pReview');
     elReview.checked = settings.review !== false;
     elReview.onchange = function () { settings.review = elReview.checked; saveSettings(); };
@@ -3571,16 +3575,74 @@
   var SPELL_BY_SYL = [2, 3, 4].map(function (n) { return SPELL_WORDS.filter(function (w) { return w.nsyl === n; }); })
     .filter(function (l) { return l.length; });
   var sp = null, sLast = null, sTimers = [], sIntro = false;
+  // «Atrapa el animal» (idea de Inés): la foto de un animal de verdad cruza la pantalla; al tocarla se para
+  // y hay que escribir su nombre con el mismo teclado. Fotos de Wikimedia Commons (autores en el rincón de padres).
+  var ANI_WORDS = ['GA-TO', 'PA-TO', 'O-SO', 'LE-ÓN', 'MO-NO', 'FO-CA', 'PAN-DA', 'TI-GRE', 'PUL-PO', 'TO-RO', 'LO-RO', 'CO-NE-JO',
+                   'DEL-FÍN', 'E-LE-FAN-TE', 'TOR-TU-GA', 'SA-PO', 'PA-LO-MA', 'CA-NA-RIO', 'FLA-MEN-CO', 'PU-MA', 'CA-RA-COL',
+                   'MA-RI-PO-SA', 'NU-TRIA', 'CA-MA-LE-ÓN', 'ME-DU-SA'].map(function (w) {
+    var t = w.replace(/-/g, '');
+    return { text: noTildes(t), show: t, sils: noTildes(w).split('-'), nsyl: w.split('-').length, clip: window.palabraClip(w),
+             photo: 'fotos/' + window.clipNorm(t) + '.jpg' };
+  });
+  ANI_WORDS.forEach(function (w) { if (!CLIPS[w.clip]) CLIPS[w.clip] = w.show.toLowerCase() + '.'; });
+  ['ÓN', 'PAN', 'GRE', 'PUL', 'DEL', 'FÍN', 'E', 'FAN', 'TOR', 'RIO', 'FLA', 'MEN', 'COL', 'TRIA'].forEach(function (x) {
+    var k = 'q-' + window.clipNorm(x); if (!CLIPS[k]) CLIPS[k] = x.toLowerCase() + '.';
+  });
+  var ANI_BY_SYL = [2, 3, 4].map(function (n) { return ANI_WORDS.filter(function (w) { return Math.min(w.nsyl, 4) === n; }); });
+  var ANI_CREDITS = [["CAMALEÓN", "Kupos", "CC BY-SA 3.0"], ["CANARIO", "NEWSchr", "CC BY-SA 4.0"], ["CARACOL", "autor desconocido", "Public domain"], ["CONEJO", "euqirneto", "CC BY 4.0"], ["DELFÍN", "NASA", "Public domain"], ["ELEFANTE", "Giles Laurent", "CC BY-SA 4.0"], ["FLAMENCO", "Giles Laurent", "CC BY-SA 4.0"], ["FOCA", "Charles J. Sharp", "CC BY-SA 4.0"], ["GATO", "Karin Langner-Bahmann", "CC BY-SA 3.0"], ["LEÓN", "Giles Laurent", "CC BY-SA 4.0"], ["LORO", "Luc Viatour", "CC BY 2.0"], ["MARIPOSA", "Derek Ramsey", "GFDL 1.2"], ["MEDUSA", "Luc Viatour", "CC BY-SA 3.0"], ["MONO", "David M. Jensen (Storkk)", "CC BY-SA 3.0"], ["NUTRIA", "Bernard Landgraf", "CC BY-SA 3.0"], ["OSO", "Yathin S Krishnappa", "CC BY-SA 3.0"], ["PALOMA", "william_stephens", "CC BY 4.0"], ["PANDA", "J. Patrick Fischer", "CC BY-SA 3.0"], ["PATO", "Richard Bartz", "CC BY-SA 2.5"], ["PULPO", "albert kok", "CC BY-SA 3.0"], ["PUMA", "National Park Service", "Public domain"], ["SAPO", "Tythatguy1312", "CC BY-SA 4.0"], ["TIGRE", "Charles J. Sharp", "CC BY-SA 4.0"], ["TORO", "Philip Halling", "CC BY-SA 2.0"], ["TORTUGA", "Delta3051", "CC BY-SA 4.0"]];
+  var sAni = false, aniRaf = 0;
+  var elSRun = document.getElementById('sRun');
+  var elSPhoto = document.getElementById('sPhoto');
+  function stopAni() { if (aniRaf) cancelAnimationFrame(aniRaf); aniRaf = 0; }
   function stopSpell() {
     sTimers.forEach(clearTimeout); sTimers = [];
+    stopAni();
     sp = null;
     elSpell.hidden = true;
   }
-  function startSpell() {
+  function startSpell(ani) {
+    sAni = !!ani;
     elSpell.hidden = false;
+    elSpell.classList.toggle('ani', sAni);
+    elSRun.hidden = !sAni;
     sIntro = true;
     spellRound();
   }
+  // la foto entra por un lado y va y viene por la pantalla, dando saltitos, hasta que la toca
+  function aniRun() {
+    stopAni();
+    var dir = Math.random() < 0.5 ? 1 : -1, last = 0, t0 = 0;
+    var W = elSRun.clientWidth || 600, pw = elSPhoto.offsetWidth || 200;
+    var x = dir > 0 ? -pw : W, speed = Math.max(120, W / 3.5);
+    elSPhoto.className = 's-photo';
+    elSPhoto.style.transition = 'none';
+    function frame(t) {
+      if (!sp || sp.caught || elSpell.hidden) { aniRaf = 0; return; }
+      if (!last) { last = t; t0 = t; }
+      var dt = Math.min(0.05, (t - last) / 1000); last = t;
+      W = elSRun.clientWidth || W; pw = elSPhoto.offsetWidth || pw;
+      x += dir * speed * dt;
+      if (dir > 0 && x > W - pw && t - t0 > 600) { x = W - pw; dir = -1; }      // rebota en los bordes
+      else if (dir < 0 && x < 0 && t - t0 > 600) { x = 0; dir = 1; }
+      var hop = Math.abs(Math.sin((t - t0) / 260)) * -14;
+      elSPhoto.style.transform = 'translate(' + x + 'px,' + hop + 'px) rotate(' + (Math.sin((t - t0) / 300) * 4) + 'deg)';
+      aniRaf = requestAnimationFrame(frame);
+    }
+    aniRaf = requestAnimationFrame(frame);
+  }
+  function aniCatch() {
+    if (!sp || sp.caught || sp.busy) return;
+    unlockSound();
+    sp.caught = true;
+    stopAni();
+    var W = elSRun.clientWidth || 600, pw = elSPhoto.offsetWidth || 200;
+    elSPhoto.style.transition = 'transform .5s ease';
+    elSPhoto.style.transform = 'translate(' + ((W - pw) / 2) + 'px,0) scale(1.08)';
+    elSPhoto.className = 's-photo caught';
+    elSpell.classList.remove('waiting');
+    askSpell(false);
+  }
+  elSPhoto.addEventListener('pointerdown', function (e) { e.preventDefault(); aniCatch(); });
   function spellSlots() {
     elSWord.innerHTML = '';
     elSWord.style.setProperty('--n', sp.w.text.length + sp.w.sils.length * 0.3);
@@ -3594,11 +3656,20 @@
   function spellRound() {
     sTimers.forEach(clearTimeout); sTimers = [];
     var w;
-    var group = pick(SPELL_BY_SYL);
+    var group = sAni ? pick(ANI_BY_SYL.filter(function (l) { return l.length; })) : pick(SPELL_BY_SYL);
     do { w = pickReview(group, 'spell', function (x) { return x.text; }); } while (sLast && w.text === sLast && group.length > 1);
     sLast = w.text;
-    sp = { w: w, pos: 0, misses: 0, fails: 0, busy: false };
-    elSPic.textContent = w.emoji;
+    sp = { w: w, pos: 0, misses: 0, fails: 0, busy: false, caught: !sAni };
+    if (sAni) {
+      elSPhoto.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = w.photo; img.alt = ''; img.draggable = false;
+      elSPhoto.appendChild(img);
+      elSPhoto.setAttribute('aria-label', 'Atrapa el animal');
+      elSpell.classList.add('waiting');
+      aniRun();
+    }
+    elSPic.textContent = w.emoji || '';
     bounce(elSPic, 'cheer');
     sKeys.forEach(function (b) { b.className = 's-key'; });
     spellSlots();
@@ -3609,7 +3680,8 @@
     if (!sp) return;
     bounce(elSEar, 'lit');
     var list = [];
-    if (sIntro) { list.push({ clip: 'spell', pitch: 1, rate: 1 }); sIntro = false; }
+    if (sIntro) { list.push({ clip: sAni ? 'spellani' : 'spell', pitch: 1, rate: 1 }); sIntro = false; }
+    if (sAni && !sp.caught) { play(list); return; }   // primero hay que atraparlo: aún no se dice cuál es
     list.push({ clip: sp.w.clip, pitch: 1, rate: 0.9 });
     if (withSyl && sp.pos > 0 && sp.pos < sp.w.text.length) {
       var sc = dictSylClip(sp.w, sp.pos);
@@ -3624,6 +3696,7 @@
       var r = sp;
       if (!r || r.busy) return;
       unlockSound();
+      if (!r.caught) { bounce(elSPhoto, 'nope'); return; }   // primero, atrapar el animal
       var want = r.w.text.charAt(r.pos);
       if (b.dataset.l !== want) {
         r.misses++; r.fails++;
