@@ -3575,21 +3575,21 @@
   var SPELL_BY_SYL = [2, 3, 4].map(function (n) { return SPELL_WORDS.filter(function (w) { return w.nsyl === n; }); })
     .filter(function (l) { return l.length; });
   var sp = null, sLast = null, sTimers = [], sIntro = false;
-  // «Atrapa el animal» (idea de Inés): la foto de un animal de verdad cruza la pantalla; al tocarla se para
-  // y hay que escribir su nombre con el mismo teclado. Fotos de Wikimedia Commons (autores en el rincón de padres).
-  var ANI_WORDS = ['GA-TO', 'PA-TO', 'O-SO', 'LE-ÓN', 'MO-NO', 'FO-CA', 'PAN-DA', 'TI-GRE', 'PUL-PO', 'TO-RO', 'LO-RO', 'CO-NE-JO',
-                   'DEL-FÍN', 'E-LE-FAN-TE', 'TOR-TU-GA', 'SA-PO', 'PA-LO-MA', 'CA-NA-RIO', 'FLA-MEN-CO', 'PU-MA', 'CA-RA-COL',
-                   'MA-RI-PO-SA', 'NU-TRIA', 'CA-MA-LE-ÓN', 'ME-DU-SA'].map(function (w) {
+  // «Atrapa el animal» (idea de Inés): un vídeo corto de un animal de verdad moviéndose cruza la pantalla;
+  // al tocarlo se para y hay que escribir su nombre con el mismo teclado.
+  // Vídeos de Wikimedia Commons y fotos animadas de Muybridge (autores en el rincón de padres).
+  var ANI_WORDS = ['GA-TO', 'PA-TO', 'O-SO', 'LE-ÓN', 'FO-CA', 'TI-GRE', 'PUL-PO', 'LO-RO', 'DEL-FÍN', 'E-LE-FAN-TE', 'TOR-TU-GA',
+                   'PA-LO-MA', 'FLA-MEN-CO', 'CA-RA-COL', 'MA-RI-PO-SA', 'CA-MA-LE-ÓN', 'ME-DU-SA'].map(function (w) {
     var t = w.replace(/-/g, '');
     return { text: noTildes(t), show: t, sils: noTildes(w).split('-'), nsyl: w.split('-').length, clip: window.palabraClip(w),
-             photo: 'fotos/' + window.clipNorm(t) + '.jpg' };
+             video: 'videos/' + window.clipNorm(t) + '.mp4' };
   });
   ANI_WORDS.forEach(function (w) { if (!CLIPS[w.clip]) CLIPS[w.clip] = w.show.toLowerCase() + '.'; });
   ['ÓN', 'PAN', 'GRE', 'PUL', 'DEL', 'FÍN', 'E', 'FAN', 'TOR', 'RIO', 'FLA', 'MEN', 'COL', 'TRIA'].forEach(function (x) {
     var k = 'q-' + window.clipNorm(x); if (!CLIPS[k]) CLIPS[k] = x.toLowerCase() + '.';
   });
   var ANI_BY_SYL = [2, 3, 4].map(function (n) { return ANI_WORDS.filter(function (w) { return Math.min(w.nsyl, 4) === n; }); });
-  var ANI_CREDITS = [["CAMALEÓN", "Kupos", "CC BY-SA 3.0"], ["CANARIO", "NEWSchr", "CC BY-SA 4.0"], ["CARACOL", "autor desconocido", "Public domain"], ["CONEJO", "euqirneto", "CC BY 4.0"], ["DELFÍN", "NASA", "Public domain"], ["ELEFANTE", "Giles Laurent", "CC BY-SA 4.0"], ["FLAMENCO", "Giles Laurent", "CC BY-SA 4.0"], ["FOCA", "Charles J. Sharp", "CC BY-SA 4.0"], ["GATO", "Karin Langner-Bahmann", "CC BY-SA 3.0"], ["LEÓN", "Giles Laurent", "CC BY-SA 4.0"], ["LORO", "Luc Viatour", "CC BY 2.0"], ["MARIPOSA", "Derek Ramsey", "GFDL 1.2"], ["MEDUSA", "Luc Viatour", "CC BY-SA 3.0"], ["MONO", "David M. Jensen (Storkk)", "CC BY-SA 3.0"], ["NUTRIA", "Bernard Landgraf", "CC BY-SA 3.0"], ["OSO", "Yathin S Krishnappa", "CC BY-SA 3.0"], ["PALOMA", "william_stephens", "CC BY 4.0"], ["PANDA", "J. Patrick Fischer", "CC BY-SA 3.0"], ["PATO", "Richard Bartz", "CC BY-SA 2.5"], ["PULPO", "albert kok", "CC BY-SA 3.0"], ["PUMA", "National Park Service", "Public domain"], ["SAPO", "Tythatguy1312", "CC BY-SA 4.0"], ["TIGRE", "Charles J. Sharp", "CC BY-SA 4.0"], ["TORO", "Philip Halling", "CC BY-SA 2.0"], ["TORTUGA", "Delta3051", "CC BY-SA 4.0"]];
+  var ANI_CREDITS = [["CAMALEÓN", "ElHeineken", "CC BY 3.0"], ["CARACOL", "Nesnad", "CC BY-SA 4.0"], ["DELFÍN", "Dr. Reiner Düren", "CC BY-SA 4.0"], ["ELEFANTE", "Amada44", "CC BY-SA 4.0"], ["FLAMENCO", "NaIzletuSi ™", "CC BY 3.0"], ["FOCA", "Superchilum", "CC BY-SA 4.0"], ["GATO", "Eadweard Muybridge (1887)", "dominio público"], ["LEÓN", "Eadweard Muybridge (1887)", "dominio público"], ["LORO", "Chamaemelum", "CC BY-SA 4.0"], ["MARIPOSA", "Aris riyanto", "CC BY-SA 4.0"], ["MEDUSA", "Joseolgon", "CC BY-SA 3.0"], ["OSO", "Fiver, der Hellseher", "CC BY-SA 4.0"], ["PALOMA", "Lijealso", "CC BY 3.0"], ["PATO", "NaIzletuSi ™", "CC BY 3.0"], ["PULPO", "autor desconocido", "CC BY-SA 3.0"], ["TIGRE", "Eadweard Muybridge (1887)", "dominio público"], ["TORTUGA", "pantxorama", "CC BY-SA 2.0"]];
   var sAni = false, aniRaf = 0;
   var elSRun = document.getElementById('sRun');
   var elSPhoto = document.getElementById('sPhoto');
@@ -3630,11 +3630,29 @@
     }
     aniRaf = requestAnimationFrame(frame);
   }
+  // los vídeos se cargan enteros (así funcionan sin internet también en el iPhone, que pide los vídeos a trozos)
+  var aniBlobs = {};
+  function aniVideo(w) {
+    var v = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.disablePictureInPicture = true;
+    function go(url) { v.src = url; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    if (aniBlobs[w.video]) go(aniBlobs[w.video]);
+    else if (window.fetch && window.URL && URL.createObjectURL) {
+      fetch(w.video).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function (b) { aniBlobs[w.video] = URL.createObjectURL(b); go(aniBlobs[w.video]); })
+        .catch(function () { go(w.video); });
+    } else go(w.video);
+    return v;
+  }
   function aniCatch() {
     if (!sp || sp.caught || sp.busy) return;
     unlockSound();
     sp.caught = true;
     stopAni();
+    var vid = elSPhoto.querySelector('video');
+    if (vid) try { vid.pause(); } catch (e) {}   // el animal se queda quieto
     var W = elSRun.clientWidth || 600, pw = elSPhoto.offsetWidth || 200;
     elSPhoto.style.transition = 'transform .5s ease';
     elSPhoto.style.transform = 'translate(' + ((W - pw) / 2) + 'px,0) scale(1.08)';
@@ -3662,9 +3680,7 @@
     sp = { w: w, pos: 0, misses: 0, fails: 0, busy: false, caught: !sAni };
     if (sAni) {
       elSPhoto.innerHTML = '';
-      var img = document.createElement('img');
-      img.src = w.photo; img.alt = ''; img.draggable = false;
-      elSPhoto.appendChild(img);
+      elSPhoto.appendChild(aniVideo(w));
       elSPhoto.setAttribute('aria-label', 'Atrapa el animal');
       elSpell.classList.add('waiting');
       aniRun();
