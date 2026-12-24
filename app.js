@@ -2439,7 +2439,7 @@
                     ['tword', '✏️ Dictado', 'escribe lo que oye, letra a letra', 'Escribir'],
                     ['tmiss', '❓ Letra que falta', 'escribe la letra sin ayuda', 'Escribir'],
                     ['spell', '🔤 Escucha y escribe', 'oye una palabra y toca sus letras', 'Escribir'],
-                    ['spellani', '🦁 Atrapa el animal', 'idea de Inés: atrapa la foto del animal y escribe su nombre', 'Escribir'],
+                    ['spellani', '🦁 Atrapa el animal', 'idea de Inés: atrapa al animal que corre y escribe su nombre', 'Escribir'],
                     ['english', '🔤 Inglés', 'escucha en inglés y toca el dibujo', 'Inglés'],
                     ['body', '👃 Touch your nose', 'inglés: toca esa parte del cuerpo', 'Inglés'],
                     ['ennum', '🔢 Numbers', 'inglés: oye un número y toca su cuadro', 'Inglés'],
@@ -2659,8 +2659,6 @@
     var elBugsShow = document.getElementById('pBugsShow');
     elBugsShow.checked = !!settings.bugsShow;
     elBugsShow.onchange = function () { settings.bugsShow = elBugsShow.checked; saveSettings(); };
-    var elCred = document.getElementById('pFotos');
-    if (elCred && !elCred.childNodes.length) elCred.textContent = ANI_CREDITS.map(function (c) { return c[0].charAt(0) + c[0].slice(1).toLowerCase() + ': ' + c[1] + ' (' + c[2] + ')'; }).join(' · ');
     var elReview = document.getElementById('pReview');
     elReview.checked = settings.review !== false;
     elReview.onchange = function () { settings.review = elReview.checked; saveSettings(); };
@@ -3575,22 +3573,19 @@
   var SPELL_BY_SYL = [2, 3, 4].map(function (n) { return SPELL_WORDS.filter(function (w) { return w.nsyl === n; }); })
     .filter(function (l) { return l.length; });
   var sp = null, sLast = null, sTimers = [], sIntro = false;
-  // «Atrapa el animal» (idea de Inés): un vídeo corto de un animal de verdad moviéndose cruza la pantalla;
-  // al tocarlo se para y hay que escribir su nombre con el mismo teclado.
-  // Vídeos de Wikimedia Commons y fotos animadas de Muybridge (autores en el rincón de padres).
-  var ANI_WORDS = ['GA-TO', 'PA-TO', 'O-SO', 'LE-ÓN', 'FO-CA', 'TI-GRE', 'PUL-PO', 'LO-RO', 'DEL-FÍN', 'E-LE-FAN-TE', 'TOR-TU-GA',
-                   'PA-LO-MA', 'FLA-MEN-CO', 'CA-RA-COL', 'MA-RI-PO-SA', 'CA-MA-LE-ÓN', 'ME-DU-SA'].map(function (w) {
-    var t = w.replace(/-/g, '');
-    return { text: noTildes(t), show: t, sils: noTildes(w).split('-'), nsyl: w.split('-').length, clip: window.palabraClip(w),
-             video: 'videos/' + window.clipNorm(t) + '.mp4' };
-  });
+  // «Atrapa el animal» (idea de Inés): un animal dibujado corre (o salta, anda, vuela) por la pantalla;
+  // al tocarlo se para y te mira, y hay que escribir su nombre con el mismo teclado. Dibujos en animales.js.
+  var ANI_WORDS = ['GA-TO', 'PA-TO', 'O-SO', 'LE-ÓN', 'TI-GRE', 'PAN-DA', 'TO-RO', 'CO-NE-JO', 'TOR-TU-GA', 'E-LE-FAN-TE', 'MA-RI-PO-SA']
+    .map(function (w) {
+      var t = w.replace(/-/g, '');
+      return { text: noTildes(t), show: t, sils: noTildes(w).split('-'), nsyl: w.split('-').length, clip: window.palabraClip(w), ani: window.clipNorm(t) };
+    }).filter(function (w) { return window.ANIMALS && window.ANIMALS.speed(w.ani); });
   ANI_WORDS.forEach(function (w) { if (!CLIPS[w.clip]) CLIPS[w.clip] = w.show.toLowerCase() + '.'; });
   ['ÓN', 'PAN', 'GRE', 'PUL', 'DEL', 'FÍN', 'E', 'FAN', 'TOR', 'RIO', 'FLA', 'MEN', 'COL', 'TRIA'].forEach(function (x) {
     var k = 'q-' + window.clipNorm(x); if (!CLIPS[k]) CLIPS[k] = x.toLowerCase() + '.';
   });
   var ANI_BY_SYL = [2, 3, 4].map(function (n) { return ANI_WORDS.filter(function (w) { return Math.min(w.nsyl, 4) === n; }); });
-  var ANI_CREDITS = [["CAMALEÓN", "ElHeineken", "CC BY 3.0"], ["CARACOL", "Nesnad", "CC BY-SA 4.0"], ["DELFÍN", "Dr. Reiner Düren", "CC BY-SA 4.0"], ["ELEFANTE", "Amada44", "CC BY-SA 4.0"], ["FLAMENCO", "NaIzletuSi ™", "CC BY 3.0"], ["FOCA", "Superchilum", "CC BY-SA 4.0"], ["GATO", "Eadweard Muybridge (1887)", "dominio público"], ["LEÓN", "Eadweard Muybridge (1887)", "dominio público"], ["LORO", "Chamaemelum", "CC BY-SA 4.0"], ["MARIPOSA", "Aris riyanto", "CC BY-SA 4.0"], ["MEDUSA", "Joseolgon", "CC BY-SA 3.0"], ["OSO", "Fiver, der Hellseher", "CC BY-SA 4.0"], ["PALOMA", "Lijealso", "CC BY 3.0"], ["PATO", "NaIzletuSi ™", "CC BY 3.0"], ["PULPO", "autor desconocido", "CC BY-SA 3.0"], ["TIGRE", "Eadweard Muybridge (1887)", "dominio público"], ["TORTUGA", "pantxorama", "CC BY-SA 2.0"]];
-  var sAni = false, aniRaf = 0;
+  var sAni = false, aniRaf = 0, aniSt = null;
   var elSRun = document.getElementById('sRun');
   var elSPhoto = document.getElementById('sPhoto');
   function stopAni() { if (aniRaf) cancelAnimationFrame(aniRaf); aniRaf = 0; }
@@ -3608,55 +3603,60 @@
     sIntro = true;
     spellRound();
   }
-  // la foto entra por un lado y va y viene por la pantalla, dando saltitos, hasta que la toca
-  function aniRun() {
+  function aniPuff(x, y, dir) {
+    var d = document.createElement('div');
+    d.className = 's-dust';
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    d.style.setProperty('--dx', (-dir * (8 + Math.random() * 16)) + 'px');
+    elSRun.appendChild(d);
+    setTimeout(function () { d.remove(); }, 750);
+  }
+  // el animal entra por un lado y va y viene; al atraparlo frena, se pone en el centro y te mira
+  function aniRun(id) {
     stopAni();
-    var dir = Math.random() < 0.5 ? 1 : -1, last = 0, t0 = 0;
+    var A = window.ANIMALS, spd = A.speed(id), fly = A.fly(id);
     var W = elSRun.clientWidth || 600, pw = elSPhoto.offsetWidth || 200;
-    var x = dir > 0 ? -pw : W, speed = Math.max(120, W / 3.5);
-    elSPhoto.className = 's-photo';
-    elSPhoto.style.transition = 'none';
+    var dir = Math.random() < 0.5 ? 1 : -1, x = dir > 0 ? -pw : W, turn = dir, last = 0, nextBlink = 2, blinkT = -1, dustT = 0, t0 = 0;
+    aniSt = { ph: 0, run: 1, blink: 0, look: 0 };
+    elSPhoto.className = 's-photo' + (fly ? ' fly' : '');
+    var art = document.createElement('div');
+    art.className = 's-art';
+    elSPhoto.innerHTML = '';
+    elSPhoto.appendChild(art);
     function frame(t) {
-      if (!sp || sp.caught || elSpell.hidden) { aniRaf = 0; return; }
+      if (!sp || elSpell.hidden) { aniRaf = 0; return; }
       if (!last) { last = t; t0 = t; }
       var dt = Math.min(0.05, (t - last) / 1000); last = t;
       W = elSRun.clientWidth || W; pw = elSPhoto.offsetWidth || pw;
-      x += dir * speed * dt;
-      if (dir > 0 && x > W - pw && t - t0 > 600) { x = W - pw; dir = -1; }      // rebota en los bordes
-      else if (dir < 0 && x < 0 && t - t0 > 600) { x = 0; dir = 1; }
-      var hop = Math.abs(Math.sin((t - t0) / 260)) * -14;
-      elSPhoto.style.transform = 'translate(' + x + 'px,' + hop + 'px) rotate(' + (Math.sin((t - t0) / 300) * 4) + 'deg)';
+      var st = aniSt, caught = sp.caught;
+      st.run += ((caught ? 0 : 1) - st.run) * Math.min(1, dt * (caught ? 4 : 2.5));
+      st.look += ((caught ? 1 : 0) - st.look) * Math.min(1, dt * 5);
+      st.ph += dt * Math.PI * 2 * spd[0] * (0.25 + 0.75 * st.run);
+      if (caught) x += ((W - pw) / 2 - x) * Math.min(1, dt * 3);            // se va al centro
+      else {
+        x += dir * pw * spd[1] * st.run * dt;                             // la velocidad va con el paso
+        if (t - t0 > 800 && ((dir > 0 && x > W - pw * 0.85) || (dir < 0 && x < -pw * 0.15))) dir = -dir;
+      }
+      turn += ((caught ? 1 : dir) - turn) * Math.min(1, dt * 8);
+      nextBlink -= dt;
+      if (nextBlink <= 0) { blinkT = 0; nextBlink = 2 + Math.random() * 3; }
+      if (blinkT >= 0) { blinkT += dt; st.blink = Math.sin(Math.min(1, blinkT / 0.18) * Math.PI); if (blinkT > 0.18) { blinkT = -1; st.blink = 0; } }
+      var breathe = 1 + (1 - st.run) * 0.015 * Math.sin(t / 400);
+      var y = fly ? -elSRun.clientHeight * (0.28 + 0.1 * Math.sin(t / 700)) * (0.4 + 0.6 * st.run) : 0;
+      art.innerHTML = A.svg(id, st);
+      art.style.transform = 'scale(' + (Math.abs(turn) < 0.05 ? 0.05 : turn).toFixed(3) + ',1)';
+      elSPhoto.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + breathe.toFixed(3) + ')';
+      dustT -= dt;
+      if (!fly && st.run > 0.6 && dustT <= 0 && spd[1] > 0.5) { dustT = 0.13; aniPuff(x + pw * (dir > 0 ? 0.3 : 0.6), elSPhoto.offsetTop + elSPhoto.offsetHeight * 0.9, dir); }
       aniRaf = requestAnimationFrame(frame);
     }
     aniRaf = requestAnimationFrame(frame);
   }
-  // los vídeos se cargan enteros (así funcionan sin internet también en el iPhone, que pide los vídeos a trozos)
-  var aniBlobs = {};
-  function aniVideo(w) {
-    var v = document.createElement('video');
-    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
-    v.disablePictureInPicture = true;
-    function go(url) { v.src = url; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
-    if (aniBlobs[w.video]) go(aniBlobs[w.video]);
-    else if (window.fetch && window.URL && URL.createObjectURL) {
-      fetch(w.video).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
-        .then(function (b) { aniBlobs[w.video] = URL.createObjectURL(b); go(aniBlobs[w.video]); })
-        .catch(function () { go(w.video); });
-    } else go(w.video);
-    return v;
-  }
   function aniCatch() {
     if (!sp || sp.caught || sp.busy) return;
     unlockSound();
-    sp.caught = true;
-    stopAni();
-    var vid = elSPhoto.querySelector('video');
-    if (vid) try { vid.pause(); } catch (e) {}   // el animal se queda quieto
-    var W = elSRun.clientWidth || 600, pw = elSPhoto.offsetWidth || 200;
-    elSPhoto.style.transition = 'transform .5s ease';
-    elSPhoto.style.transform = 'translate(' + ((W - pw) / 2) + 'px,0) scale(1.08)';
-    elSPhoto.className = 's-photo caught';
+    sp.caught = true;              // frena poco a poco y te mira
+    elSPhoto.classList.add('caught');
     elSpell.classList.remove('waiting');
     askSpell(false);
   }
@@ -3679,11 +3679,9 @@
     sLast = w.text;
     sp = { w: w, pos: 0, misses: 0, fails: 0, busy: false, caught: !sAni };
     if (sAni) {
-      elSPhoto.innerHTML = '';
-      elSPhoto.appendChild(aniVideo(w));
       elSPhoto.setAttribute('aria-label', 'Atrapa el animal');
       elSpell.classList.add('waiting');
-      aniRun();
+      aniRun(w.ani);
     }
     elSPic.textContent = w.emoji || '';
     bounce(elSPic, 'cheer');
