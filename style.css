@@ -2026,3 +2026,27 @@ html, body {
   .tr-kid .tr-l { font-size: min(13vw, 8vh); }
   .tr-seat .tr-kid .tr-l { font-size: min(6vw, 4vh); }
 }
+
+/* ---------- «Explota el globo» ---------- */
+.mode-globos { background: #f472b6; box-shadow: 0 8px 0 #be185d; }
+.mode-globos .art-chip { color: #be185d; text-transform: none; }
+.globosg { grid-template-rows: auto auto minmax(0, 1fr); }
+.gl-sky { position: relative; overflow: hidden; min-height: 0; border-radius: clamp(18px, 4vmin, 40px); background: linear-gradient(#9fd8ff, #e7f6ff); }
+.gl-bal { position: absolute; bottom: 0; width: 28%; aspect-ratio: 1 / 1.25; border: 0; padding: 0; cursor: pointer; background: none;
+  animation-name: glRise, glSway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+.gl-bal::before { content: ''; position: absolute; inset: 0 0 18% 0; border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%; background: var(--c, #ffadad);
+  box-shadow: inset -10px -12px 0 rgba(0, 0, 0, .08), inset 10px 10px 0 rgba(255, 255, 255, .45), 0 6px 10px rgba(0, 0, 0, .12); }
+.gl-bal::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: 20%; background: #8a8a8a; }
+.gl-word { position: absolute; left: 6%; right: 6%; top: 22%; height: 40%; display: flex; align-items: center; justify-content: center; gap: .12em;
+  font-weight: 900; color: #2b2d42; font-size: min(7vh, calc(30vw / var(--len, 5) * 1.1)); text-transform: none; }
+.gl-syl { padding: 0 .04em .06em; border-bottom: .07em solid rgba(43, 45, 66, .35); border-radius: 0 0 .45em .45em / 0 0 .3em .3em; }
+@keyframes glRise { from { transform: translateY(110%); } to { transform: translateY(-115vh); } }
+@keyframes glSway { from { margin-left: -2%; } to { margin-left: 2%; } }
+.gl-bal.nope::before { animation: wiggle .4s ease; }
+.gl-bal.hint::before { box-shadow: 0 0 0 6px #ffe066, 0 0 22px #ffe066; }
+.gl-bal.pop { animation-play-state: paused; opacity: 0; transition: opacity .12s; pointer-events: none; }
+.gl-bal.away { opacity: .25; pointer-events: none; transition: opacity .4s; }
+.gl-conf { position: absolute; width: 10px; height: 10px; border-radius: 2px; pointer-events: none; animation: glConf .8s ease-out forwards; }
+@keyframes glConf { to { transform: translate(var(--dx), var(--dy)) rotate(200deg); opacity: 0; } }
+@media (orientation: portrait) { .gl-word { font-size: min(5vh, calc(30vw / var(--len, 5) * 1.1)); } }
+@media (prefers-reduced-motion: reduce) { .gl-bal { animation-duration: 30s !important; } }

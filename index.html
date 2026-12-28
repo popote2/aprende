@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=112">
+  <link rel="stylesheet" href="style.css?v=113">
 </head>
 <body>
   <main class="app" id="game">
@@ -183,6 +183,22 @@
       </div>
     </header>
     <section class="mem-grid" id="memGrid"></section>
+  </main>
+
+  <!-- «Explota el globo» -->
+  <main class="app globosg" id="globos" hidden>
+    <header class="top">
+      <button class="home" id="home26" type="button" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-8.3l.9.8a1 1 0 0 0 1.3-1.5z"/></svg>
+      </button>
+      <div class="top-space"></div>
+      <div class="score" aria-label="Aciertos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z"/></svg>
+        <span id="score24">0</span>
+      </div>
+    </header>
+    <div class="f-top"><button class="f-pic" id="gPic" type="button" aria-label="Dibujo"></button></div>
+    <section class="gl-sky" id="gSky"></section>
   </main>
 
   <!-- «El tren de las letras» -->
@@ -743,6 +759,7 @@
           <button class="p-btn" type="button" data-reset="stars">Borrar estrellas y premios</button>
           <button class="p-btn" type="button" data-reset="level">Volver a empezar el nivel de sílabas (M, P y L)</button>
           <button class="p-btn" type="button" data-reset="dict">Volver a empezar el dictado (sílabas)</button>
+          <button class="p-btn" type="button" data-reset="globos">Volver a empezar «Explota el globo» (por sílabas)</button>
           <button class="p-btn" type="button" data-reset="tren">Volver a empezar «El tren de las letras» (nivel 1)</button>
           <button class="p-btn" type="button" data-reset="bebes">Volver a empezar «Mamá letra y su bebé» (nivel 1)</button>
           <button class="p-btn" type="button" data-reset="carta">Volver a empezar «Escribe tu carta» (palabras cortas)</button>
@@ -854,6 +871,10 @@
           <span class="mode-art"><span class="art-emoji">🚂</span><span class="art-chip">A·a</span></span>
           <span class="mode-name">El tren de las letras</span>
         </button>
+        <button class="mode mode-globos" type="button" data-mode="globos" aria-label="Explota el globo">
+          <span class="mode-art"><span class="art-emoji">🎈</span><span class="art-chip">gato</span></span>
+          <span class="mode-name">Explota el globo</span>
+        </button>
       </div>
       <div class="mode-group group-games" data-folder="read2" hidden>
         <button class="mode mode-sino" type="button" data-mode="sino" aria-label="¿Sí o no? Lee la frase">
@@ -953,7 +974,7 @@
   <script src="ingles.js?v=80"></script>
   <script src="dinero.js?v=76"></script>
   <script src="animales.js?v=1"></script>
-  <script src="app.js?v=112"></script>
+  <script src="app.js?v=113"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
