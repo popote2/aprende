@@ -20,10 +20,10 @@
 
   // Lo que más falla: { math: { '3 + 4': [aciertos, fallos] }, syl: {...}, word: {...} }
   var STATS_KEY = 'sumas.fallos';
-  var stats = { math: {}, syl: {}, word: {}, build: {}, trace: {}, write: {}, miss: {}, color: {}, english: {}, body: {}, ennum: {}, spell: {}, count: {} };
+  var stats = { math: {}, syl: {}, word: {}, build: {}, trace: {}, write: {}, miss: {}, color: {}, english: {}, body: {}, ennum: {}, spell: {}, count: {}, lower: {} };
   try {
     var savedStats = JSON.parse(localStorage.getItem(STATS_KEY));
-    if (savedStats) ['math', 'syl', 'word', 'build', 'trace', 'write', 'miss', 'color', 'english', 'body', 'ennum', 'spell', 'count'].forEach(function (k) { if (savedStats[k]) stats[k] = savedStats[k]; });
+    if (savedStats) ['math', 'syl', 'word', 'build', 'trace', 'write', 'miss', 'color', 'english', 'body', 'ennum', 'spell', 'count', 'lower'].forEach(function (k) { if (savedStats[k]) stats[k] = savedStats[k]; });
   } catch (e) {}
   function record(cat, key, ok) {
     var e = stats[cat][key] || (stats[cat][key] = [0, 0]);
@@ -106,7 +106,8 @@
   var elScore19 = document.getElementById('score19');
   var elScore20 = document.getElementById('score20');
   var elScore21 = document.getElementById('score21');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = score;
+  var elScore22 = document.getElementById('score22');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = elScore22.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -196,7 +197,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18, elScore19, elScore20, elScore21].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18, elScore19, elScore20, elScore21, elScore22].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -748,8 +749,10 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = elArbol.hidden = elDonde.hidden = elCarta.hidden = true;
-      if (mode === 'tcarta') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = elArbol.hidden = elDonde.hidden = elCarta.hidden = elBebes.hidden = true;
+      if (mode === 'bebes') {
+        startBebes();
+      } else if (mode === 'tcarta') {
         startCarta();
       } else if (mode === 'donde') {
         startDonde();
@@ -834,6 +837,7 @@
     stopArbol();
     stopDonde();
     stopCarta();
+    stopBebes();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -2430,6 +2434,7 @@
                     ['memory', '🃏 Parejas', 'empareja cada dibujo con su palabra', 'Leer palabras'],
                     ['fish', '🎣 Pesca palabras', 'pesca el pez con el nombre del dibujo', 'Leer palabras'],
                     ['build', '🧩 Forma palabras', 'ordena las sílabas', 'Leer palabras'],
+                    ['bebes', '👩‍🍼 Mamá letra y su bebé', 'busca la minúscula de cada mayúscula', 'Leer palabras'],
                     ['sino', '👍 ¿Sí o no?', 'lee una frase corta y dice si es verdad', 'Leer frases'],
                     ['lcount', '🧜 Lee y cuenta', 'lee «sirenas azules», cuéntalas y escribe el número', 'Leer frases'],
                     ['paint', '🖌️ Pinta lo que dice', 'lee «un unicornio rosa» y píntalo', 'Leer frases'],
@@ -2742,7 +2747,7 @@
     var elStats = document.getElementById('pStats');
     elStats.innerHTML = '';
     var any = false;
-    [['math', 'Sumas y restas'], ['syl', 'Sílabas'], ['word', 'Palabras'], ['build', 'Formar palabras'], ['trace', 'Trazar letras'], ['write', 'Dictado'], ['miss', 'La letra que falta'], ['color', 'Colores'], ['english', 'Inglés'], ['body', 'Touch your nose'], ['ennum', 'Números en inglés'], ['spell', 'Escucha y escribe'], ['count', 'Lee y cuenta']].forEach(function (c) {
+    [['math', 'Sumas y restas'], ['syl', 'Sílabas'], ['word', 'Palabras'], ['build', 'Formar palabras'], ['trace', 'Trazar letras'], ['write', 'Dictado'], ['miss', 'La letra que falta'], ['color', 'Colores'], ['english', 'Inglés'], ['body', 'Touch your nose'], ['ennum', 'Números en inglés'], ['spell', 'Escucha y escribe'], ['count', 'Lee y cuenta'], ['lower', 'Minúsculas']].forEach(function (c) {
       var rows = Object.keys(stats[c[0]]).map(function (k) { return [k, stats[c[0]][k][0], stats[c[0]][k][1]]; })
         .filter(function (r) { return r[2] > 0; })
         .sort(function (a, b) { return (b[2] - a[2]) || (b[2] / (b[1] + b[2]) - a[2] / (a[1] + a[2])); })
@@ -2783,11 +2788,14 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = elScore22.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
         saveBody();
+      } else if (what === 'bebes') {
+        bbLvl = { n: 1, hits: 0 };
+        saveBbLvl();
       } else if (what === 'carta') {
         carta = { lvl: 1, good: 0, bad: 0 };
         saveCarta();
@@ -5150,6 +5158,109 @@
   }
   elCOk.addEventListener('click', cartaOk);
   document.getElementById('home23').addEventListener('click', goHome);
+
+  // ---------- «Mamá letra y su bebé»: la mayúscula (mamá) busca su minúscula (bebé) ----------
+  // niveles: 1) iguales pero pequeñas, 2) cambian bastante, 3) las que más se confunden
+  var BB_LEVELS = [['C', 'O', 'S', 'V', 'X', 'Z', 'U', 'K', 'P', 'W'], ['A', 'E', 'M', 'N', 'R', 'T', 'L', 'I'], ['B', 'D', 'Q', 'G', 'H', 'Ñ', 'Y', 'F', 'J']];
+  // bebés falsos parecidos a la buena (nunca la l con la I: en muchas letras se ven iguales)
+  var BB_LIKE = { a: 'oed', b: 'dph', c: 'oes', d: 'bpq', e: 'aco', f: 'tjl', g: 'qyj', h: 'nbk', i: 'jtf', j: 'igy', k: 'hxy', l: 'tfj', m: 'nwu',
+                  n: 'muh', 'ñ': 'nmh', o: 'cae', p: 'qbd', q: 'pgd', r: 'nvt', s: 'zce', t: 'flj', u: 'nvm', v: 'uyw', w: 'mvu', x: 'zkv', y: 'gvj', z: 'sxn' };
+  CLIPS['bebes'] = 'Cada letra mamá tiene un bebé pequeñito. ¡Busca el bebé!';
+  LETRAS.k = 'ka'; LETRAS.q = 'cu'; LETRAS.w = 'uve doble'; LETRAS.x = 'equis';
+  ['K', 'Q', 'W', 'X'].forEach(function (l) { CLIPS[window.letraClip(l)] = 'La ' + LETRAS[l.toLowerCase()] + '.'; });
+  BB_LEVELS.forEach(function (g) { g.forEach(function (L) {
+    CLIPS['bb-' + window.clipNorm(L)] = '¿Dónde está el bebé de la ' + (LETRAS[L.toLowerCase()] || L.toLowerCase()) + '?';
+  }); });
+  var BB_KEY = 'sumas.bebes', BB_UP = 8;
+  var bbLvl = { n: 1, hits: 0 };
+  try { var bbSaved = JSON.parse(localStorage.getItem(BB_KEY)); if (bbSaved && bbSaved.n) bbLvl = bbSaved; } catch (e) {}
+  function saveBbLvl() { try { localStorage.setItem(BB_KEY, JSON.stringify(bbLvl)); } catch (e) {} }
+  var elBebes = document.getElementById('bebes');
+  var elBMama = document.getElementById('bMama');
+  var elBMamaL = document.getElementById('bMamaL');
+  var elBKids = document.getElementById('bKids');
+  var bbR = null, bbTimers = [], bbIntro = false, bbLast = null;
+  function stopBebes() { bbTimers.forEach(clearTimeout); bbTimers = []; bbR = null; elBebes.hidden = true; }
+  function startBebes() { elBebes.hidden = false; bbIntro = true; bebesRound(); }
+  function bbFace(big) {   // carita: ojos y sonrisa (la mamá con pestañas)
+    return '<svg class="bb-face" viewBox="0 0 60 26" aria-hidden="true"><circle cx="18" cy="9" r="4.5" fill="#2b1a10"/><circle cx="42" cy="9" r="4.5" fill="#2b1a10"/>' +
+      '<circle cx="19.5" cy="7.5" r="1.5" fill="#fff"/><circle cx="43.5" cy="7.5" r="1.5" fill="#fff"/><circle cx="10" cy="17" r="3.5" fill="#ff9aa8" opacity=".7"/><circle cx="50" cy="17" r="3.5" fill="#ff9aa8" opacity=".7"/>' +
+      '<path d="M22 17 Q30 24 38 17" stroke="#2b1a10" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      (big ? '<path d="M13 4 l-3 -3 M15 3 l-1 -3 M45 3 l1 -3 M47 4 l3 -3" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round"/>' : '') + '</svg>';
+  }
+  function bebesRound() {
+    bbTimers.forEach(clearTimeout); bbTimers = [];
+    var lv = Math.max(1, Math.min(BB_LEVELS.length, bbLvl.n));
+    // la mitad de las veces sale una del nivel nuevo; si no, cualquiera de las que ya sabe
+    var fresh = BB_LEVELS[lv - 1], all = [].concat.apply([], BB_LEVELS.slice(0, lv));
+    var pool = Math.random() < 0.5 || lv === 1 ? fresh : all, L;
+    do { L = pickReview(pool, 'lower', function (x) { return x; }); } while (L === bbLast && pool.length > 1);
+    bbLast = L;
+    var low = L.toLowerCase(), n = lv === 1 ? 3 : 4;
+    var opts = [low];
+    (BB_LIKE[low] || '').split('').forEach(function (c) { if (opts.length < n && opts.indexOf(c) < 0) opts.push(c); });
+    var abc = 'abcdefghijkmnñopqrstuvwxyz'.split('');
+    while (opts.length < n) { var c = pick(abc); if (opts.indexOf(c) < 0 && !(L === 'I' && c === 'l')) opts.push(c); }
+    bbR = { L: L, low: low, misses: 0, busy: false };
+    elBMamaL.textContent = L;
+    elBMama.className = 'bb-mama';
+    bounce(elBMama, 'lit');
+    elBKids.innerHTML = '';
+    shuffle(opts).forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bb-kid';
+      b.bbL = c;
+      b.style.animationDelay = (i * 90) + 'ms';
+      b.innerHTML = '<span class="bb-l">' + c + '</span>' + bbFace(false);
+      b.setAttribute('aria-label', 'Letra ' + c);
+      b.addEventListener('click', function () { bebesTap(b); });
+      elBKids.appendChild(b);
+    });
+    var list = [];
+    if (bbIntro) { bbIntro = false; list.push({ clip: 'bebes', pitch: 1, rate: 1 }); }
+    list.push({ clip: 'bb-' + window.clipNorm(L), pitch: 1, rate: 0.95 });
+    play(list);
+  }
+  function bebesTap(b) {
+    var r = bbR;
+    if (!r || r.busy) return;
+    unlockSound();
+    if (b.bbL !== r.low) {
+      r.misses++;
+      b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+      var list = [{ clip: 'uy', pitch: 1.1, rate: 1 }];
+      if (r.misses >= 2) {
+        Array.prototype.forEach.call(elBKids.children, function (x) { if (x.bbL === r.low) x.classList.add('hint'); });
+        list.push({ clip: 'bb-' + window.clipNorm(r.L), pitch: 1, rate: 0.95 });
+      }
+      play(list);
+      return;
+    }
+    r.busy = true;
+    record('lower', r.L, r.misses === 0);
+    if (r.misses === 0 && ++bbLvl.hits >= BB_UP && bbLvl.n < BB_LEVELS.length) { bbLvl.n++; bbLvl.hits = 0; }
+    saveBbLvl();
+    var prize = addPoint();
+    // el bebé salta a los brazos de su mamá
+    var mb = elBMama.getBoundingClientRect(), kb = b.getBoundingClientRect();
+    b.classList.remove('hint');
+    b.classList.add('yes');
+    b.style.transform = 'translate(' + ((mb.left + mb.width * 0.72) - (kb.left + kb.width / 2)) + 'px,' + ((mb.top + mb.height * 0.72) - (kb.top + kb.height / 2)) + 'px) scale(.75)';
+    Array.prototype.forEach.call(elBKids.children, function (x) { if (x !== b) x.classList.add('dim'); });
+    elBMama.classList.add('hug');
+    var done = false;
+    function next() {
+      if (done || r !== bbR) return;
+      done = true;
+      if (prize) showReward(prize, function () { if (!elBebes.hidden) bebesRound(); });
+      else bebesRound();
+    }
+    play([{ clip: 'muy-bien', pitch: 1.1, rate: 1 }, { clip: window.letraClip(r.L), pitch: 1, rate: 0.95 }], function () { bbTimers.push(setTimeout(next, 900)); });
+    bbTimers.push(setTimeout(next, 7000));
+  }
+  elBMama.addEventListener('click', function () { unlockSound(); if (bbR && !bbR.busy) { bounce(elBMama, 'lit'); play([{ clip: 'bb-' + window.clipNorm(bbR.L), pitch: 1, rate: 0.95 }]); } });
+  document.getElementById('home24').addEventListener('click', goHome);
 
   function splatPath() {             // mancha de pintura: un círculo con bultos al azar
     var n = 11, pts = [];

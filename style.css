@@ -1939,3 +1939,35 @@ html, body {
 .spell.ani .s-photo.caught { box-shadow: none; filter: drop-shadow(0 0 8px #ffe066); }
 .s-dust { position: absolute; width: 2.6vmin; height: 2.6vmin; border-radius: 50%; background: rgba(200, 160, 90, .55); pointer-events: none; animation: sDust .7s ease-out forwards; }
 @keyframes sDust { to { transform: translate(var(--dx), -2vmin) scale(2.2); opacity: 0; } }
+
+/* ---------- «Mamá letra y su bebé» ---------- */
+.mode-bebes { background: #ec4899; box-shadow: 0 8px 0 #a3195f; }
+.mode-bebes .art-math small { font-size: .6em; }
+.bebesg { grid-template-rows: auto minmax(0, 1fr); }
+.bb-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: calc(var(--gap) * 1.5); align-items: center; min-height: 0; }
+.bb-mama { position: relative; justify-self: center; width: min(40vw, 62vh); aspect-ratio: 1; border: 0; cursor: pointer; border-radius: 46% 46% 40% 40%;
+  background: #ffd6e7; box-shadow: 0 10px 0 #f3a3c4, inset 0 0 0 6px #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font: inherit; font-weight: 900; color: #c2185b; transition: transform .3s; }
+.bb-mama .bb-l { font-size: min(26vw, 40vh); line-height: .9; }
+.bb-mama .bb-face { width: 46%; margin-top: 2%; }
+.bb-bow { position: absolute; top: -6%; left: 50%; transform: translateX(-50%); font-size: min(9vw, 13vh); }
+.bb-mama.lit { animation: hopSmall .5s ease; }
+.bb-mama.hug { animation: hopSmall .5s ease 2; }
+.bb-kids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.bb-kid { position: relative; z-index: 1; border: 0; cursor: pointer; aspect-ratio: 1; min-height: 25vh; border-radius: 44% 44% 38% 38%; background: #fff;
+  box-shadow: 0 8px 0 #e6d3a0, inset 0 0 0 5px #f1d99a; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font: inherit; font-weight: 900; color: var(--blue); animation: dotIn .35s ease both; transition: transform .6s cubic-bezier(.4, 1.6, .6, 1), opacity .3s; max-height: 34vh; justify-self: center; }
+.bb-kid .bb-l { font-size: min(11vw, 17vh); line-height: .95; }
+.bb-kid .bb-face { width: 42%; }
+.bb-kid:active { transform: scale(.95); }
+.bb-kid.nope { animation: wiggle .4s ease; }
+.bb-kid.hint { animation: glow .9s ease infinite alternate; background: #fff6c2; }
+.bb-kid.yes { z-index: 3; background: #c9f2d4; box-shadow: 0 8px 0 #1f9d45, inset 0 0 0 5px var(--green); }
+.bb-kid.dim { opacity: .3; }
+@media (orientation: portrait) {
+  .bb-stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; }
+  .bb-mama { width: min(52vw, 34vh); }
+  .bb-mama .bb-l { font-size: min(34vw, 22vh); }
+  .bb-kid { min-height: 0; max-height: 22vh; width: 100%; }
+  .bb-kid .bb-l { font-size: min(16vw, 11vh); }
+}
