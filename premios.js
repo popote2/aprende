@@ -77,6 +77,17 @@ self.ALBUMES = [
     ['premios/unicornio-amarillo.svg', 'unicornio amarillo'], ['🎠', 'tiovivo'], ['✨', 'brillos'], ['🌷', 'tulipán'], ['🍰', 'pastel'],
     ['premios/unicornio-arcoiris.svg', 'unicornio arcoíris'], ['premios/unicornio-con-alas.svg', 'unicornio con alas'],
     ['premios/unicornio-magico.svg', 'unicornio mágico']
+  ]],
+  ['Gatitos', '🐱', [
+    ['premios/gatito-naranja.svg', 'gatito naranja'], ['premios/gatito-gris.svg', 'gatito gris'], ['😸', 'gatito sonriente'],
+    ['premios/gatito-negro.svg', 'gatito negro'], ['premios/gatito-blanco.svg', 'gatito blanco'], ['🐾', 'huellas de gato'],
+    ['premios/gatito-siames.svg', 'gatito siamés'], ['premios/gatito-tricolor.svg', 'gatito tricolor'], ['😹', 'gatito de risa'],
+    ['premios/gatito-dormilon.svg', 'gatito dormilón'], ['🧶', 'ovillo de lana'], ['premios/gatito-con-ovillo.svg', 'gatito con ovillo'],
+    ['premios/gatito-con-lazo.svg', 'gatito con lazo'], ['🙀', 'gatito asustado'], ['premios/gatito-en-una-caja.svg', 'gatito en una caja'],
+    ['premios/gatito-con-leche.svg', 'gatito con leche'], ['😽', 'gatito que da un beso'], ['premios/gatito-con-pez.svg', 'gatito con pez'],
+    ['premios/gatito-con-mariposa.svg', 'gatito con mariposa'], ['😼', 'gatito pícaro'], ['premios/gatito-con-corazon.svg', 'gatito con corazón'],
+    ['premios/gatito-de-navidad.svg', 'gatito de Navidad'], ['premios/gatito-princesa.svg', 'gatito princesa'],
+    ['premios/gatito-sirena.svg', 'gatito sirena'], ['premios/gatito-unicornio.svg', 'gatito unicornio']
   ]]
 ];
 
