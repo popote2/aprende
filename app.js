@@ -113,7 +113,8 @@
   var elScore20 = document.getElementById('score20');
   var elScore21 = document.getElementById('score21');
   var elScore22 = document.getElementById('score22');
-  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = elScore22.textContent = score;
+  var elScore23 = document.getElementById('score23');
+  elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = elScore22.textContent = elScore23.textContent = score;
 
   // Todas las operaciones posibles, para elegir de forma uniforme
   //  sumas:  a + b con resultado 0-10
@@ -203,7 +204,7 @@
     }
     savePrizes();
     updateAlbumDots();
-    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18, elScore19, elScore20, elScore21, elScore22].forEach(function (el) {
+    [elScore, elScore2, elScore3, elScore4, elScore5, elScore6, elScore7, elScore8, elScore9, elScore10, elScore11, elScore12, elScore13, elScore14, elScore15, elScore16, elScore17, elScore18, elScore19, elScore20, elScore21, elScore22, elScore23].forEach(function (el) {
       el.textContent = score;
       var box = el.parentNode;
       box.classList.remove('bump');
@@ -755,8 +756,10 @@
       elStart.hidden = true;
       elStart.style.display = 'none';   // por si el navegador tuviera un CSS antiguo
       unlockSound();
-      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = elArbol.hidden = elDonde.hidden = elCarta.hidden = elBebes.hidden = true;
-      if (mode === 'bebes') {
+      elGame.hidden = elReader.hidden = elSylScreen.hidden = elQuiz.hidden = elTrace.hidden = elColors.hidden = elBodyG.hidden = elMoney.hidden = elEnNum.hidden = elSpell.hidden = elMemo.hidden = elFish.hidden = elSino.hidden = elElves.hidden = elElfCol.hidden = elLCount.hidden = elPaint.hidden = elPlace.hidden = elReyes.hidden = elArbol.hidden = elDonde.hidden = elCarta.hidden = elBebes.hidden = elTren.hidden = true;
+      if (mode === 'tren') {
+        startTren();
+      } else if (mode === 'bebes') {
         startBebes();
       } else if (mode === 'tcarta') {
         startCarta();
@@ -844,6 +847,7 @@
     stopDonde();
     stopCarta();
     stopBebes();
+    stopTren();
     elAlbum.hidden = true;
     elParents.hidden = true;
     applyModes();
@@ -2441,6 +2445,7 @@
                     ['fish', '🎣 Pesca palabras', 'pesca el pez con el nombre del dibujo', 'Leer palabras'],
                     ['build', '🧩 Forma palabras', 'ordena las sílabas', 'Leer palabras'],
                     ['bebes', '👩‍🍼 Mamá letra y su bebé', 'busca la minúscula de cada mayúscula', 'Leer palabras'],
+                    ['tren', '🚂 El tren de las letras', 'arrastra cada minúscula a su vagón', 'Leer palabras'],
                     ['sino', '👍 ¿Sí o no?', 'lee una frase corta y dice si es verdad', 'Leer frases'],
                     ['lcount', '🧜 Lee y cuenta', 'lee «sirenas azules», cuéntalas y escribe el número', 'Leer frases'],
                     ['paint', '🖌️ Pinta lo que dice', 'lee «un unicornio rosa» y píntalo', 'Leer frases'],
@@ -2797,11 +2802,14 @@
         saveScore();
         prizes = { got: 0, stars: 0, gold: [] };
         savePrizes();
-        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = elScore22.textContent = score;
+        elScore.textContent = elScore2.textContent = elScore3.textContent = elScore4.textContent = elScore5.textContent = elScore6.textContent = elScore7.textContent = elScore8.textContent = elScore9.textContent = elScore10.textContent = elScore11.textContent = elScore12.textContent = elScore13.textContent = elScore14.textContent = elScore15.textContent = elScore16.textContent = elScore17.textContent = elScore18.textContent = elScore19.textContent = elScore20.textContent = elScore21.textContent = elScore22.textContent = elScore23.textContent = score;
         updateAlbumDots();
       } else if (what === 'body') {
         body = { lvl: 1, hits: 0 };
         saveBody();
+      } else if (what === 'tren') {
+        trLvl = { n: 1, clean: 0 };
+        saveTrLvl();
       } else if (what === 'bebes') {
         bbLvl = { n: 1, hits: 0 };
         saveBbLvl();
@@ -5270,6 +5278,167 @@
   }
   elBMama.addEventListener('click', function () { unlockSound(); if (bbR && !bbR.busy) { bounce(elBMama, 'lit'); play([{ clip: 'bb-' + window.clipNorm(bbR.L), pitch: 1, rate: 0.95 }]); } });
   document.getElementById('home24').addEventListener('click', goHome);
+
+  // ---------- «El tren de las letras»: arrastra cada minúscula (viajero) a su vagón (mayúscula) ----------
+  CLIPS['tren'] = 'Lleva cada letra pequeña a su vagón. ¡Que no se quede nadie en el andén!';
+  CLIPS['chuchu'] = '¡Chu, chuuu!';
+  // en el nivel 3, grupos que se confunden juntos
+  var TR_MIX = [['B', 'D', 'P', 'Q'], ['M', 'N', 'U', 'W'], ['G', 'Q', 'Y', 'J'], ['H', 'N', 'K'], ['F', 'T', 'J', 'I'], ['B', 'D', 'H'], ['E', 'A', 'O', 'C']];
+  var TR_KEY = 'sumas.tren', TR_UP = 4, TR_COLORS = ['#ffd60a', '#2a9d8f', '#ff7eb6', '#8338c9', '#ff8c1a'];
+  var trLvl = { n: 1, clean: 0 };
+  try { var trSaved = JSON.parse(localStorage.getItem(TR_KEY)); if (trSaved && trSaved.n) trLvl = trSaved; } catch (e) {}
+  function saveTrLvl() { try { localStorage.setItem(TR_KEY, JSON.stringify(trLvl)); } catch (e) {} }
+  var elTren = document.getElementById('tren');
+  var elTTrain = document.getElementById('tTrain');
+  var elTWagons = document.getElementById('tWagons');
+  var elTPlat = document.getElementById('tPlat');
+  var trR = null, trTimers = [], trIntro = false, trDrag = null, trSel = null;
+  function stopTren() { trTimers.forEach(clearTimeout); trTimers = []; trR = null; trDrag = null; elTren.hidden = true; }
+  function startTren() { elTren.hidden = false; trIntro = true; trenRound(); }
+  function trenRound() {
+    trTimers.forEach(clearTimeout); trTimers = [];
+    var lv = Math.max(1, Math.min(3, trLvl.n)), n = lv + 2, letters;
+    if (lv === 3) {
+      var mix = pick(TR_MIX).slice();
+      letters = shuffle(mix).slice(0, Math.min(n, mix.length));
+      var all = [].concat.apply([], BB_LEVELS);
+      while (letters.length < n) { var x = pick(all); if (letters.indexOf(x) < 0 && !(x === 'I' && letters.indexOf('L') >= 0) && !(x === 'L' && letters.indexOf('I') >= 0)) letters.push(x); }
+    } else {
+      var pool = lv === 1 ? BB_LEVELS[0] : BB_LEVELS[0].concat(BB_LEVELS[1]);
+      letters = [];
+      var fresh = lv === 2 ? shuffle(BB_LEVELS[1].slice()) : [];
+      if (lv === 2) {                                         // al menos dos de las que cambian (nunca la I con la L)
+        fresh = fresh.filter(function (x, i2) { return !(x === 'L' && fresh.slice(0, i2).indexOf('I') >= 0) && !(x === 'I' && fresh.slice(0, i2).indexOf('L') >= 0); });
+        letters.push(fresh[0], fresh[1]);
+      }
+      while (letters.length < n) { var y = pick(pool); if (letters.indexOf(y) < 0 && !(y === 'I' && letters.indexOf('L') >= 0) && !(y === 'L' && letters.indexOf('I') >= 0)) letters.push(y); }
+      letters = shuffle(letters);
+    }
+    trR = { letters: letters, left: letters.length, misses: 0, busy: false };
+    trSel = null;
+    elTTrain.className = 'tr-train';
+    void elTTrain.offsetWidth;
+    elTTrain.classList.add('in');                      // el tren llega
+    elTWagons.innerHTML = '';
+    letters.forEach(function (L, i) {
+      var wg = document.createElement('div');
+      wg.className = 'tr-wagon';
+      wg.trL = L;
+      wg.style.setProperty('--c', TR_COLORS[i % TR_COLORS.length]);
+      wg.innerHTML = '<span class="tr-big">' + L + '</span><span class="tr-seat"></span><i class="tr-w1"></i><i class="tr-w2"></i>';
+      wg.addEventListener('click', function () { if (trSel) trenDrop(trSel, wg); });   // también vale tocar viajero y luego vagón
+      elTWagons.appendChild(wg);
+    });
+    elTPlat.innerHTML = '';
+    shuffle(letters.slice()).forEach(function (L, i) {
+      var k = document.createElement('button');
+      k.type = 'button';
+      k.className = 'tr-kid';
+      k.trL = L.toLowerCase();
+      k.trMiss = 0;
+      k.style.animationDelay = (300 + i * 90) + 'ms';
+      k.innerHTML = '<span class="tr-l">' + k.trL + '</span>' + bbFace(false);
+      k.setAttribute('aria-label', 'Letra ' + k.trL);
+      k.addEventListener('pointerdown', trenDown);
+      elTPlat.appendChild(k);
+    });
+    if (trIntro) { trIntro = false; play([{ clip: 'tren', pitch: 1, rate: 1 }]); }
+  }
+  function trWagonAt(x, y) {
+    var hit = null;
+    Array.prototype.forEach.call(elTWagons.children, function (wg) {
+      var r = wg.getBoundingClientRect(), m = r.width * 0.15;
+      if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m * 2) hit = wg;
+    });
+    return hit;
+  }
+  function trenDown(e) {
+    var k = e.currentTarget;
+    if (!trR || trR.busy || k.classList.contains('in')) return;
+    e.preventDefault();
+    unlockSound();
+    try { k.setPointerCapture(e.pointerId); } catch (err) {}
+    trDrag = { k: k, x0: e.clientX, y0: e.clientY, moved: false };
+    k.classList.add('drag');
+    k.style.transition = 'none';
+  }
+  document.addEventListener('pointermove', function (e) {
+    if (!trDrag) return;
+    var dx = e.clientX - trDrag.x0, dy = e.clientY - trDrag.y0;
+    if (Math.abs(dx) + Math.abs(dy) > 8) trDrag.moved = true;
+    trDrag.k.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.12)';
+    var over = trWagonAt(e.clientX, e.clientY);
+    Array.prototype.forEach.call(elTWagons.children, function (wg) { wg.classList.toggle('over', wg === over); });
+  });
+  function trenUp(e) {
+    if (!trDrag) return;
+    var d = trDrag; trDrag = null;
+    var k = d.k;
+    k.classList.remove('drag');
+    Array.prototype.forEach.call(elTWagons.children, function (wg) { wg.classList.remove('over'); });
+    if (!d.moved) {                       // un toque: queda elegido; luego se toca el vagón
+      k.style.transform = '';
+      if (trSel) trSel.classList.remove('sel');
+      trSel = trSel === k ? null : k;
+      if (trSel) { k.classList.add('sel'); play([{ clip: window.letraClip(k.trL.toUpperCase()), pitch: 1, rate: 1 }]); }
+      return;
+    }
+    var wg = trWagonAt(e.clientX, e.clientY);
+    if (wg) trenDrop(k, wg); else trenBack(k, false);
+  }
+  document.addEventListener('pointerup', trenUp);
+  document.addEventListener('pointercancel', trenUp);
+  function trenBack(k, wrong) {          // vuelve a su sitio en el andén, dando un saltito
+    k.style.transition = 'transform .35s cubic-bezier(.4, 1.6, .6, 1)';
+    k.style.transform = '';
+    if (wrong) { k.classList.remove('nope'); void k.offsetWidth; k.classList.add('nope'); }
+  }
+  function trenDrop(k, wg) {
+    var r = trR;
+    if (!r || r.busy) return;
+    if (trSel) { trSel.classList.remove('sel'); trSel = null; }
+    if (wg.trL.toLowerCase() !== k.trL || wg.classList.contains('full')) {
+      r.misses++; k.trMiss++;
+      trenBack(k, true);
+      var list = [{ clip: 'uy', pitch: 1.1, rate: 1 }];
+      if (k.trMiss >= 2) {               // ayuda: brilla su vagón
+        Array.prototype.forEach.call(elTWagons.children, function (x) { if (x.trL.toLowerCase() === k.trL) x.classList.add('hint'); });
+        list.push({ clip: window.letraClip(k.trL.toUpperCase()), pitch: 1, rate: 1 });
+      }
+      play(list);
+      return;
+    }
+    // se sienta en su vagón
+    record('lower', 'tren ' + wg.trL, k.trMiss === 0);
+    k.style.transition = 'none';
+    k.style.transform = '';
+    k.classList.add('in');
+    k.removeEventListener('pointerdown', trenDown);
+    wg.querySelector('.tr-seat').appendChild(k);
+    wg.classList.remove('hint');
+    wg.classList.add('full');
+    bounce(wg, 'lit');
+    r.left--;
+    if (r.left > 0) { play([{ clip: window.letraClip(wg.trL), pitch: 1, rate: 1 }]); return; }
+    // ¡todos dentro! pita y se va
+    r.busy = true;
+    if (r.misses === 0) { if (++trLvl.clean >= TR_UP && trLvl.n < 3) { trLvl.n++; trLvl.clean = 0; } }
+    else trLvl.clean = 0;
+    saveTrLvl();
+    var prize = addPoint();
+    var done = false;
+    function next() {
+      if (done || r !== trR) return;
+      done = true;
+      if (prize) showReward(prize, function () { if (!elTren.hidden) trenRound(); });
+      else trenRound();
+    }
+    play([{ clip: window.letraClip(wg.trL), pitch: 1, rate: 1 }, { clip: 'muy-bien', pitch: 1.1, rate: 1 },
+          { clip: 'chuchu', pitch: 1.05, rate: 1, onStart: function () { elTTrain.classList.remove('in'); elTTrain.classList.add('out'); } }],
+         function () { trTimers.push(setTimeout(next, 1600)); });
+    trTimers.push(setTimeout(next, 10000));
+  }
+  document.getElementById('home25').addEventListener('click', goHome);
 
   function splatPath() {             // mancha de pintura: un círculo con bultos al azar
     var n = 11, pts = [];

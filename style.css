@@ -1981,3 +1981,48 @@ html, body {
 .lower .l-text > .l-w:first-child > .qsyl:first-child::first-letter,
 .lower .y-text > .y-w:first-child::first-letter { text-transform: uppercase; }
 .lower .qsyl.proper, .lower .syl.proper { text-transform: none; }   /* «I» de Inés: la sílaba es solo la mayúscula */
+
+/* ---------- «El tren de las letras» ---------- */
+.mode-tren { background: #e5383b; box-shadow: 0 8px 0 #a8262a; }
+.mode-tren .art-chip { color: #a8262a; text-transform: none; }
+.treng { grid-template-rows: auto minmax(0, 1fr) auto; }
+.tr-scene { position: relative; overflow: hidden; min-height: 0; border-radius: clamp(18px, 4vmin, 40px);
+  background: linear-gradient(#bfe6ff, #e9f7ff 70%, #c9e8b0 70%); display: flex; align-items: flex-end; justify-content: center; }
+.tr-rail { position: absolute; left: 0; right: 0; bottom: 8%; height: 3.5%; background: repeating-linear-gradient(90deg, #8b5a2b 0 14px, transparent 14px 34px), #9aa0a6; }
+.tr-train { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 6px; margin-bottom: 9.5%; transform: translateX(-140vw); }
+.tr-train.in { transform: none; transition: transform 1.6s cubic-bezier(.2, .8, .3, 1); }
+.tr-train.out { transform: translateX(150vw); transition: transform 2.4s cubic-bezier(.6, 0, .9, .6); }
+.tr-train.in .tr-wheel, .tr-train.out .tr-wheel { animation: none; }
+.tr-loco { width: min(19vw, 32vh); height: auto; display: block; }
+.tr-wagons { display: flex; gap: 6px; align-items: flex-end; }
+.tr-wagon { position: relative; width: min(15vw, 24vh); aspect-ratio: 1 / .95; border-radius: 12px 12px 6px 6px; background: var(--c, #ffd60a);
+  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .15); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 4%; }
+.tr-wagon::before { content: ''; position: absolute; left: -8px; bottom: 18%; width: 10px; height: 6px; background: #555; }
+.tr-big { font-weight: 900; color: #fff; font-size: min(7vw, 11vh); line-height: 1; text-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.tr-seat { position: absolute; left: 12%; right: 12%; bottom: 14%; height: 46%; border-radius: 10px; background: rgba(255, 255, 255, .55);
+  display: flex; align-items: center; justify-content: center; }
+.tr-w1, .tr-w2 { position: absolute; bottom: -12%; width: 26%; aspect-ratio: 1; border-radius: 50%; background: #333; box-shadow: inset 0 0 0 4px #333, inset 0 0 0 7px #999; }
+.tr-w1 { left: 10%; } .tr-w2 { right: 10%; }
+.tr-wagon.over { outline: 4px dashed #fff; outline-offset: 3px; }
+.tr-wagon.hint { animation: glow .9s ease infinite alternate; }
+.tr-wagon.lit { animation: hopSmall .45s ease; }
+.tr-plat { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--gap); min-height: 25vh; padding: 8px;
+  border-radius: clamp(18px, 4vmin, 40px); background: #c9b28a; box-shadow: 0 8px 0 #9c8460, inset 0 6px 0 rgba(255, 255, 255, .25); }
+.tr-kid { position: relative; z-index: 2; width: min(14vw, 22vh); aspect-ratio: 1; border: 0; cursor: grab; border-radius: 44% 44% 38% 38%; background: #fff;
+  box-shadow: 0 6px 0 #e6d3a0, inset 0 0 0 4px #f1d99a; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font: inherit; font-weight: 900; color: var(--blue); touch-action: none; animation: dotIn .35s ease both; }
+.tr-kid .tr-l { font-size: min(8vw, 12vh); line-height: .95; }
+.tr-kid .bb-face { width: 44%; }
+.tr-kid.drag { z-index: 50; cursor: grabbing; box-shadow: 0 14px 18px rgba(0, 0, 0, .25), inset 0 0 0 4px #f1d99a; }
+.tr-kid.sel { box-shadow: 0 0 0 5px var(--blue), 0 6px 0 #e6d3a0; }
+.tr-kid.nope { animation: wiggle .4s ease; }
+.tr-seat .tr-kid { width: 92%; height: auto; box-shadow: none; animation: hopSmall .45s ease; cursor: default; }
+.tr-seat .tr-kid .tr-l { font-size: min(5vw, 7.5vh); }
+@media (orientation: portrait) {
+  .tr-wagon { width: min(16vw, 14vh); }
+  .tr-big { font-size: min(9vw, 6vh); }
+  .tr-loco { width: min(20vw, 18vh); }
+  .tr-kid { width: min(24vw, 16vh); }
+  .tr-kid .tr-l { font-size: min(13vw, 8vh); }
+  .tr-seat .tr-kid .tr-l { font-size: min(6vw, 4vh); }
+}
