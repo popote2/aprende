@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=110">
+  <link rel="stylesheet" href="style.css?v=111">
 </head>
 <body>
   <main class="app" id="game">
@@ -293,9 +293,9 @@
       </div>
     </header>
     <div class="l-top"><div class="rg-letter" id="rLetter">
-      <span class="rg-dear">QUERIDOS REYES MAGOS:</span>
+      <span class="rg-dear">QUERIDOS <span class="cap">REYES</span> <span class="cap">MAGOS</span>:</span>
       <div class="l-text rg-text" id="rText"></div>
-      <span class="rg-sign">INÉS</span>
+      <span class="rg-sign"><span class="cap">INÉS</span></span>
     </div></div>
     <section class="rg-scene">
       <div class="rg-kings" aria-hidden="true">👑</div>
@@ -652,6 +652,12 @@
       </section>
 
       <section class="p-card">
+        <h2>Leer</h2>
+        <label class="p-check"><input type="checkbox" id="pLower">
+          <span>Leer en minúsculas: las palabras y frases de los juegos de leer salen en minúscula («gato» en vez de «GATO»). Los juegos de escribir siguen en mayúsculas</span></label>
+      </section>
+
+      <section class="p-card">
         <h2>Dictado</h2>
         <div class="p-row"><span>Nivel</span><div class="p-seg" id="pDict"></div></div>
         <p class="p-note" id="pDictNote"></p>
@@ -923,7 +929,7 @@
   <script src="ingles.js?v=80"></script>
   <script src="dinero.js?v=76"></script>
   <script src="animales.js?v=1"></script>
-  <script src="app.js?v=110"></script>
+  <script src="app.js?v=111"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

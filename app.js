@@ -9,7 +9,7 @@
   var STORAGE_KEY = 'sumas.aciertos';
   // Ajustes del rincón de padres (se guardan en este dispositivo)
   var SETTINGS_KEY = 'sumas.ajustes';
-  var settings = { timer: 20, maxNum: 10, letters: null, hiddenModes: [], myVoice: true, dictLevel: 0, roach: true, engTheme: 0, review: true };
+  var settings = { timer: 20, maxNum: 10, letters: null, hiddenModes: [], myVoice: true, dictLevel: 0, roach: true, engTheme: 0, review: true, lower: false };
   try {
     var savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY));
     if (savedSettings) Object.keys(settings).forEach(function (k) {
@@ -17,6 +17,12 @@
     });
   } catch (e) {}
   function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
+  // «Leer en minúsculas» (rincón de padres): los juegos de leer pasan a minúscula (lo hace el CSS con la clase .lower)
+  function applyLower() { document.body.classList.toggle('lower', !!settings.lower); }
+  applyLower();
+  // nombres propios: en minúsculas, con la primera letra en mayúscula («Inés»)
+  var PROPER_NAMES = ['INES'];
+  function properCls(w, i) { return i === 0 && w && PROPER_NAMES.indexOf(String(w.text || '').replace(/[ÁÉÍÓÚ]/g, function (c) { return 'AEIOU'.charAt('ÁÉÍÓÚ'.indexOf(c)); })) >= 0 ? ' proper' : ''; }
 
   // Lo que más falla: { math: { '3 + 4': [aciertos, fallos] }, syl: {...}, word: {...} }
   var STATS_KEY = 'sumas.fallos';
@@ -874,7 +880,7 @@
     word.sils.forEach(function (s, i) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'syl';
+      b.className = 'syl' + properCls({ text: word.sils.join('') }, i);
       b.textContent = s;                    // con su tilde (LE-ÓN)
       b.setAttribute('aria-label', s.toLowerCase());
       b.addEventListener('click', function () { tapSyl(i, b); });
@@ -1330,9 +1336,9 @@
     if (quizMode === 'readpic') {
       // arriba, la palabra escrita (por sílabas); abajo, los dibujos
       elQuizPic.innerHTML = '';
-      quizItem.answer.sils.forEach(function (sy) {
+      quizItem.answer.sils.forEach(function (sy, si) {
         var sp = document.createElement('span');
-        sp.className = 'qsyl';
+        sp.className = 'qsyl' + properCls(quizItem.answer, si);
         sp.textContent = sy;
         elQuizPic.appendChild(sp);
       });
@@ -1368,9 +1374,9 @@
       btn.textContent = '';
       if (quizMode === 'wordq') {
         // separada en sílabas, cada una con su arco debajo: CA‿SA
-        o.sils.forEach(function (sy) {
+        o.sils.forEach(function (sy, si) {
           var sp = document.createElement('span');
-          sp.className = 'qsyl';
+          sp.className = 'qsyl' + properCls(o, si);
           sp.textContent = sy;
           btn.appendChild(sp);
         });
@@ -2664,6 +2670,9 @@
     var elBugsShow = document.getElementById('pBugsShow');
     elBugsShow.checked = !!settings.bugsShow;
     elBugsShow.onchange = function () { settings.bugsShow = elBugsShow.checked; saveSettings(); };
+    var elLowerCb = document.getElementById('pLower');
+    elLowerCb.checked = !!settings.lower;
+    elLowerCb.onchange = function () { settings.lower = elLowerCb.checked; saveSettings(); applyLower(); };
     var elReview = document.getElementById('pReview');
     elReview.checked = settings.review !== false;
     elReview.onchange = function () { settings.review = elReview.checked; saveSettings(); };
@@ -3226,7 +3235,7 @@
       var front = document.createElement('span');
       front.className = 'mem-front ' + c.kind;
       if (c.kind === 'pic') front.textContent = c.w.emoji;
-      else c.w.sils.forEach(function (sy) { var x = document.createElement('span'); x.className = 'qsyl'; x.textContent = sy; front.appendChild(x); });
+      else c.w.sils.forEach(function (sy, si) { var x = document.createElement('span'); x.className = 'qsyl' + properCls(c.w, si); x.textContent = sy; front.appendChild(x); });
       front.style.setProperty('--len', c.w.text.length + c.w.sils.length * 0.4);
       var back = document.createElement('span');
       back.className = 'mem-back';
@@ -3311,7 +3320,7 @@
         '<circle cx="20" cy="27" r="5" fill="#222"/><circle cx="21.5" cy="25.5" r="1.6" fill="#fff"/></svg>';
       var t = document.createElement('span');
       t.className = 'fish-word';
-      o.sils.forEach(function (sy) { var x = document.createElement('span'); x.className = 'qsyl'; x.textContent = sy; t.appendChild(x); });
+      o.sils.forEach(function (sy, si) { var x = document.createElement('span'); x.className = 'qsyl' + properCls(o, si); x.textContent = sy; t.appendChild(x); });
       t.style.setProperty('--len', o.text.length + o.sils.length * 0.4);
       f.appendChild(t);
       f.setAttribute('aria-label', o.text.toLowerCase());

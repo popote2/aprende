@@ -1971,3 +1971,13 @@ html, body {
   .bb-kid { min-height: 0; max-height: 22vh; width: 100%; }
   .bb-kid .bb-l { font-size: min(16vw, 11vh); }
 }
+
+/* ---------- «Leer en minúsculas» (rincón de padres) ---------- */
+.lower .qsyl, .lower .syl, .lower .quiz.build .opt, .lower .bslot, .lower .big-syl, .lower .letter, .lower .ex-word,
+.lower .e-word, .lower .c-word, .lower .rg-dear, .lower .rg-sign { text-transform: lowercase; }
+.lower .cap { display: inline-block; text-transform: lowercase; }
+/* la primera letra de una frase y de los nombres propios, en mayúscula */
+.lower .cap::first-letter, .lower .rg-dear::first-letter,
+.lower .l-text > .l-w:first-child > .qsyl:first-child::first-letter,
+.lower .y-text > .y-w:first-child::first-letter { text-transform: uppercase; }
+.lower .qsyl.proper, .lower .syl.proper { text-transform: none; }   /* «I» de Inés: la sílaba es solo la mayúscula */
